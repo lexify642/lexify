@@ -147,8 +147,11 @@ export default function MappingsPanel() {
         )}
       </Card>
 
-      <Card title="Import a mapping (JSON)">
-        <div className="lx-grid" style={{ gap: 10 }}>
+      {isManager ? (
+      <Card>
+        <details>
+          <summary style={{ cursor: "pointer", fontWeight: 600, color: "var(--ink)" }}>Advanced: import a mapping (JSON)</summary>
+        <div className="lx-grid" style={{ gap: 10, marginTop: 12 }}>
           <Field label="Portal">
             <select className="lx-select" value={portal} onChange={(e) => setPortal(e.target.value)}>
               {Object.values(PORTALS).map((p) => (
@@ -177,14 +180,20 @@ export default function MappingsPanel() {
             <button type="button" className="lx-btn ghost" disabled={busy || !json.trim()} onClick={() => save(false)}>
               Save as draft
             </button>
-            {isManager && (
-              <button type="button" className="lx-btn" disabled={busy || !json.trim()} onClick={() => save(true)}>
-                Save &amp; activate
-              </button>
-            )}
+            <button type="button" className="lx-btn" disabled={busy || !json.trim()} onClick={() => save(true)}>
+              Save &amp; activate
+            </button>
           </div>
         </div>
+        </details>
       </Card>
+      ) : (
+        <Card title="How mappings are added">
+          <p className="lx-muted" style={{ margin: 0, fontSize: 13 }}>
+            Use <b>Teach this page</b> in the Filing Assistant extension on a computer. A Senior Advocate or Admin then switches the mapping on here.
+          </p>
+        </Card>
+      )}
     </div>
   );
 }

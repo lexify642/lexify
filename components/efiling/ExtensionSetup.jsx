@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { Copy, KeyRound, Laptop, ShieldCheck } from "lucide-react";
 import { Card } from "@/components/library/ui";
 import { efilingApi, fmtDateTime } from "./api";
@@ -24,7 +24,12 @@ export default function ExtensionSetup() {
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState("");
   const left = useCountdown(code?.expiresAt);
-  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  // Read on the client only, so server and client render the same markup.
+  const origin = useSyncExternalStore(
+    () => () => {},
+    () => window.location.origin,
+    () => ""
+  );
 
   const loadDevices = useCallback(async () => {
     try {
@@ -70,6 +75,10 @@ export default function ExtensionSetup() {
   return (
     <div className="lx-split">
       <div className="lx-grid" style={{ gap: 16 }}>
+        <div className="lx-note info ef-phone-note">
+          The Filing Assistant runs in Chrome or Edge on a <b>computer</b> — phones and tablets can&apos;t run browser extensions. Open this page on your
+          computer to install and pair it. Everything else (filings, tracking, defects) works here on your phone.
+        </div>
         <Card title="1 · Install the Filing Assistant extension">
           <div className="ef-guide">
             <ol>

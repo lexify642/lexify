@@ -39,3 +39,27 @@
 .ef-pre { font-family:var(--font-mono); font-size:12px; background:#0b1220; color:#e2e8f0; border-radius:10px; padding:12px 14px; overflow:auto; max-height:320px; white-space:pre; }
 .ef-inline-err { color:#b91c1c; font-size:12.5px; }
 @media (max-width:700px) { .ef-form { grid-template-columns:1fr; } }
+
+/* Responsive: stats 2-up, filings as cards, compact steps on phones */
+.ef-stats { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.ef-cards { display:none; }
+.ef-card-row { display:block; padding:12px 2px; border-top:1px solid var(--line-soft); }
+.ef-card-row:first-child { border-top:0; }
+.ef-card-row .top { display:flex; gap:8px; align-items:flex-start; justify-content:space-between; }
+.ef-phone-note { display:none; }
+@media (max-width:1100px) { .ef-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:700px) {
+  .ef-stats { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:10px; }
+  .ef-stats .lx-stat { padding:12px 14px; }
+  .ef-stats .lx-stat .n { font-size:22px; }
+  .ef-table-wide { display:none; }
+  .ef-cards { display:block; }
+  .ef-steps { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin-bottom:12px; }
+  .ef-steps::-webkit-scrollbar { display:none; }
+  .ef-steps li { flex-shrink:0; font-size:12px; padding:5px 10px; }
+  .lx-head > div:last-child { width:100%; }
+  .lx-head .lx-btn { height:36px; padding:0 12px; font-size:13px; }
+  .lx-head .lx-select { height:36px; max-width:100%; }
+  .ef-savebar { padding-bottom:calc(12px + 64px); }
+}
+@media (max-width:900px), (hover:none) and (pointer:coarse) { .ef-phone-note { display:block; } }

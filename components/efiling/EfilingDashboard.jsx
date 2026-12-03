@@ -62,7 +62,7 @@ function FilingsTab() {
   return (
     <div className="lx-grid" style={{ gap: 16 }}>
       {error && <div className="lx-note">{error}</div>}
-      <div className="lx-grid c4">
+      <div className="lx-grid ef-stats">
         {[
           ["Being prepared", (counts.draft || 0) + (counts.ready || 0)],
           ["Awaiting scrutiny", (counts.submitted || 0) + (counts.pending_scrutiny || 0) + (counts.refiled || 0) + (counts.in_progress || 0)],
@@ -122,7 +122,25 @@ function FilingsTab() {
             No e-filings here. Start one from a matter: open the matter and click <b>E-Filing</b>.
           </div>
         ) : (
-          <div style={{ overflowX: "auto" }}>
+          <>
+          <ul className="lx-list ef-cards">
+            {shown.map((f) => (
+              <li key={f.id}>
+                <Link className="ef-card-row" href={`/cases/${encodeURIComponent(f.matter?.caseNo || "")}/efiling?filing=${f.id}`}>
+                  <div className="top">
+                    <span className="lx-row-title">{f.matter?.parties || "—"}</span>
+                    <StatusBadge status={f.status} />
+                  </div>
+                  <div className="lx-row-sub">
+                    {[f.matter?.caseNo, f.title, f.efilingNo].filter(Boolean).join(" · ")}
+                    {f.openDefects > 0 && ` · ${f.openDefects} open defect(s)`}
+                  </div>
+                  <div className="lx-row-sub">Updated {fmtDateTime(f.updatedAt)}</div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="ef-table-wide" style={{ overflowX: "auto" }}>
             <table className="lx-table">
               <thead>
                 <tr>
@@ -159,6 +177,7 @@ function FilingsTab() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </Card>
     </div>
