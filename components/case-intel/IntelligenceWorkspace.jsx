@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Sparkles, Scale, Gavel, ShieldCheck, ShieldAlert, FileSearch, CheckCircle2, CircleDashed, BookOpenText, Printer, RotateCcw,
@@ -49,6 +49,7 @@ export default function IntelligenceWorkspace() {
   const [report, setReport] = useState(null);
   const [active, setActive] = useState(0);
   const [tab, setTab] = useState("overview");
+  const matchRef = useRef(null);
   const [judges, setJudges] = useState([]);
   const [history, setHistory] = useState([]);
 
@@ -215,7 +216,13 @@ export default function IntelligenceWorkspace() {
                       {list.map((x) => {
                         const i = report.matches.indexOf(x);
                         return (
-                          <button key={x.id} className={i === active ? "on" : ""} onClick={() => { setActive(i); setTab("overview"); }}>
+                          <button key={x.id} className={i === active ? "on" : ""} onClick={() => {
+                            setActive(i);
+                            setTab("overview");
+                            // When the list sits above the detail (narrower screens), bring the detail into view.
+                            const el = matchRef.current;
+                            if (el && el.getBoundingClientRect().top > window.innerHeight * 0.6) el.scrollIntoView({ behavior: "smooth", block: "start" });
+                          }}>
                             <span className="t">{x.name}</span>
                             <span className="s">{x.act} {x.provisions[0]?.section}{x.provisions.length > 1 ? ` +${x.provisions.length - 1}` : ""} · {x.covered}/{x.total} ingredients</span>
                             <span className="bar"><i style={{ width: `${Math.min(100, (x.score / report.matches[0].score) * 100)}%` }} /></span>
@@ -226,7 +233,7 @@ export default function IntelligenceWorkspace() {
                   ))}
                 </nav>
                 {m && (
-                  <article className="ci-match">
+                  <article className="ci-match" ref={matchRef}>
                     <header>
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div className="ci-eyebrow">{m.kind === "offence" ? "Offence" : "Civil cause of action"} · {m.act}</div>
