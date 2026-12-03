@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpenText, Gavel, BookA, ShieldAlert, FileStack, Puzzle, ArrowLeftRight, Scale, UserRoundSearch, Landmark } from "lucide-react";
+import { Sparkles, PenLine, BookOpenText, Gavel, BookA, ShieldAlert, FileStack, Puzzle, ArrowLeftRight, Scale, UserRoundSearch, Landmark } from "lucide-react";
 import { db } from "@/lib/library/db";
 import { n } from "@/lib/library/links";
 import HeroSearch from "@/components/library/HeroSearch";
@@ -7,6 +7,8 @@ import HeroSearch from "@/components/library/HeroSearch";
 export const metadata = { title: "Research · LEXIFYI" };
 
 const MODULES = [
+  { href: "/intelligence", icon: Sparkles, t: "Case Intelligence", d: "Enter the facts — get the offences or remedies, ingredients, evidence, defences, procedure and comparable judgments." },
+  { href: "/drafting", icon: PenLine, t: "Drafting Engine", d: "76 guided drafts in English, Hindi, Marathi and Gujarati with a live court-ready preview and legal checks." },
   { href: "/library/acts", icon: BookOpenText, t: "Bare Acts", d: "Central Acts, all Maharashtra Acts and the Constitution — section text, amendments and as-enacted text." },
   { href: "/library/judgments", icon: Gavel, t: "Supreme Court judgments", d: "Headnotes, bench, outcome, sections applied and the cases each judgment cites and is cited by." },
   { href: "/library/converter", icon: ArrowLeftRight, t: "IPC / CrPC / Evidence → BNS / BNSS / BSA", d: "Official correspondence table, both directions, linked to the full text of each section." },

@@ -103,7 +103,6 @@ create table if not exists lx_judgments (
   pdf               text
 );
 create index if not exists lx_judgments_year on lx_judgments (year desc);
-create index if not exists lx_judgments_title_trgm on lx_judgments using gin (title extensions.gin_trgm_ops);
 create index if not exists lx_judgments_fts on lx_judgments using gin (to_tsvector('simple', coalesce(title,'') || ' ' || coalesce(subject,'') || ' ' || coalesce(headnote,'') || ' ' || coalesce(citation,'')));
 
 create table if not exists lx_judgment_judges (
@@ -230,7 +229,6 @@ create table if not exists lx_clauses (
 );
 create index if not exists lx_clauses_lang on lx_clauses (language, category);
 create index if not exists lx_clauses_fts on lx_clauses using gin (to_tsvector('simple', coalesce(name,'') || ' ' || coalesce(text,''))) where language = 'English';
-create index if not exists lx_clauses_name_trgm on lx_clauses using gin (name extensions.gin_trgm_ops) where language <> 'English';
 
 
 create table if not exists lx_clause_sections (

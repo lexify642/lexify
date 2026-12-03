@@ -18,6 +18,7 @@ export const WORKSPACE_ITEMS = [
 // The connected legal knowledge base (Supabase lx_* tables).
 export const RESEARCH_ITEMS = [
   { key: "library", href: "/library", icon: Library, label: "Research Home" },
+  { key: "intelligence", href: "/intelligence", icon: Sparkles, label: "Case Intelligence" },
   { key: "acts", href: "/library/acts", icon: BookOpenText, label: "Bare Acts" },
   { key: "judgments", href: "/library/judgments", icon: Gavel, label: "Judgments" },
   { key: "judges", href: "/library/judges", icon: UserRoundSearch, label: "Judges" },
@@ -28,11 +29,12 @@ export const RESEARCH_ITEMS = [
 ];
 
 export const DRAFTING_ITEMS = [
+  { key: "drafting", href: "/drafting", icon: PenLine, label: "Drafting Engine" },
   { key: "lx-templates", href: "/library/templates", icon: FileStack, label: "Template Bank" },
   { key: "lx-clauses", href: "/library/clauses", icon: Puzzle, label: "Clause Bank" },
-  { key: "legal-drafts", href: "/legal-drafts", icon: Files, label: "Drafting Engine" },
-  { key: "draft-editor", href: "/draft", icon: PenLine, label: "Draft Editor" },
-  { key: "lexi-ai", href: "/lexi-ai", icon: Sparkles, label: "Lexi AI" },
+  { key: "legal-drafts", href: "/legal-drafts", icon: Files, label: "Legal Drafts" },
+  { key: "draft-editor", href: "/draft", icon: FileText, label: "Draft Editor" },
+  { key: "lexi-ai", href: "/lexi-ai", icon: MessagesSquare, label: "Lexi AI" },
   { key: "calculator", href: "/calculator", icon: IndianRupee, label: "Fee Estimator" },
 ];
 
@@ -53,7 +55,7 @@ export function activeKeyForPath(pathname) {
     if (seg === "clauses") return "lx-clauses";
     return seg;
   }
-  const map = [["/cases", "cases"], ["/calendar", "calendar"], ["/appointments", "calendar"], ["/chat", "chat"], ["/tasks", "task"],
+  const map = [["/intelligence", "intelligence"], ["/drafting", "drafting"], ["/cases", "cases"], ["/calendar", "calendar"], ["/appointments", "calendar"], ["/chat", "chat"], ["/tasks", "task"],
     ["/calculator", "calculator"], ["/case-research", "judgments"], ["/clients", "clients"], ["/documents", "documents"], ["/reports", "reports"],
     ["/legal-drafts", "legal-drafts"], ["/draft/clauses", "lx-clauses"], ["/draft/templates", "lx-templates"], ["/draft", "draft-editor"],
     ["/lexi-ai", "lexi-ai"], ["/admin", "admin"]];

@@ -1,5 +1,7 @@
 import "./globals.css";
 import "./theme.css";
+import "./case-intel.css";
+import "./drafting.css";
 
 export const metadata = {
   title: "LEXIFYI",
