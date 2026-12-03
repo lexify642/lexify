@@ -1,68 +1,66 @@
-// Shared between the desktop/tablet Sidebar and the mobile BottomNav/Topbar
-// pill row so the navigations never drift out of sync with each other.
+import {
+  LayoutDashboard, FolderKanban, MessagesSquare, Users, FileText, BarChart3, CalendarDays, ListChecks, IndianRupee,
+  Library, BookOpenText, Gavel, UserRoundSearch, BookA, ShieldAlert, FileStack, Puzzle, ArrowLeftRight, Scale, PenLine, Files, Sparkles,
+} from "lucide-react";
+
+// Shared between the desktop Sidebar and the mobile BottomNav / Topbar pill row.
 export const WORKSPACE_ITEMS = [
-  { key: "dashboard", href: "/", icon: "◧", label: "Dashboard" },
-  { key: "cases", href: "/cases", icon: "▤", label: "Cases" },
-  { key: "chat", href: "/chat", icon: "💬", label: "Communication" },
-  { key: "case-research", href: "/case-research", icon: "⚖", label: "Case Research" },
-  { key: "clients", href: "/clients", icon: "◈", label: "Clients" },
-  { key: "documents", href: "/documents", icon: "▥", label: "Documents" },
-  { key: "reports", href: "/reports", icon: "▨", label: "Reports" },
+  { key: "dashboard", href: "/", icon: LayoutDashboard, label: "Dashboard" },
+  { key: "cases", href: "/cases", icon: FolderKanban, label: "Matters" },
+  { key: "clients", href: "/clients", icon: Users, label: "Clients" },
+  { key: "calendar", href: "/calendar", icon: CalendarDays, label: "Calendar" },
+  { key: "task", href: "/tasks", icon: ListChecks, label: "Tasks" },
+  { key: "chat", href: "/chat", icon: MessagesSquare, label: "Communication" },
+  { key: "documents", href: "/documents", icon: FileText, label: "Documents" },
+  { key: "reports", href: "/reports", icon: BarChart3, label: "Reports" },
 ];
 
-// Grouped under the sidebar's "Tools" dropdown instead of sitting as their
-// own top-level buttons.
-const TOOLS_ITEMS = [
-  { key: "calendar", href: "/calendar", icon: "▣", label: "Calendar" },
-  { key: "task", href: "/tasks", icon: "✓", label: "Task" },
-  { key: "calculator", href: "/calculator", icon: "₹", label: "Fee Calculator" },
+// The connected legal knowledge base (Supabase lx_* tables).
+export const RESEARCH_ITEMS = [
+  { key: "library", href: "/library", icon: Library, label: "Research Home" },
+  { key: "acts", href: "/library/acts", icon: BookOpenText, label: "Bare Acts" },
+  { key: "judgments", href: "/library/judgments", icon: Gavel, label: "Judgments" },
+  { key: "judges", href: "/library/judges", icon: UserRoundSearch, label: "Judges" },
+  { key: "converter", href: "/library/converter", icon: ArrowLeftRight, label: "IPC → BNS Converter" },
+  { key: "offences", href: "/library/offences", icon: ShieldAlert, label: "Element Library" },
+  { key: "dictionary", href: "/library/dictionary", icon: BookA, label: "Law Dictionary" },
+  { key: "fees", href: "/library/fees", icon: Scale, label: "Court Fee & Limitation" },
 ];
 
-// Grouped under the sidebar's "Library" dropdown instead of sitting as their
-// own top-level buttons — every drafting-related feature (including Legal
-// Drafts, moved here from WORKSPACE_ITEMS) lives together in one place.
-const LIBRARY_ITEMS = [
-  { key: "legal-drafts", href: "/legal-drafts", icon: "❐", label: "Legal Drafts" },
-  { key: "clauses", href: "/draft/clauses", icon: "§", label: "Clause Bank" },
-  { key: "templates", href: "/draft/templates", icon: "▧", label: "Template Bank" },
-  { key: "draft-editor", href: "/draft", icon: "✎", label: "Draft Editor" },
+export const DRAFTING_ITEMS = [
+  { key: "lx-templates", href: "/library/templates", icon: FileStack, label: "Template Bank" },
+  { key: "lx-clauses", href: "/library/clauses", icon: Puzzle, label: "Clause Bank" },
+  { key: "legal-drafts", href: "/legal-drafts", icon: Files, label: "Drafting Engine" },
+  { key: "draft-editor", href: "/draft", icon: PenLine, label: "Draft Editor" },
+  { key: "lexi-ai", href: "/lexi-ai", icon: Sparkles, label: "Lexi AI" },
+  { key: "calculator", href: "/calculator", icon: IndianRupee, label: "Fee Estimator" },
 ];
 
-// Collapsible sidebar groups — rendered generically by Sidebar.jsx so a new
-// group is just a new entry here, not a new copy of the toggle/sublist JSX.
-// Still surfaced as flat pills on mobile (see MOBILE_PILL_ITEMS below), since
-// the pill row has no room for a dropdown.
-export const NAV_GROUPS = [
-  { key: "tools", label: "Tools", icon: "◫", items: TOOLS_ITEMS, activePaths: ["/calendar", "/appointments", "/tasks", "/calculator"] },
-  { key: "library", label: "Drafting Library", icon: "▦", items: LIBRARY_ITEMS, activePaths: ["/draft", "/legal-drafts"] },
+export const NAV_SECTIONS = [
+  { key: "workspace", label: "Practice", items: WORKSPACE_ITEMS },
+  { key: "research", label: "Research", items: RESEARCH_ITEMS },
+  { key: "drafting", label: "Drafting", items: DRAFTING_ITEMS },
 ];
 
 export function activeKeyForPath(pathname) {
   if (pathname === "/") return "dashboard";
-  if (pathname === "/cases") return "cases";
-  if (pathname.startsWith("/calendar")) return "calendar";
-  if (pathname.startsWith("/appointments")) return "calendar";
-  if (pathname.startsWith("/chat")) return "chat";
-  if (pathname.startsWith("/tasks")) return "task";
-  if (pathname.startsWith("/calculator")) return "calculator";
-  if (pathname.startsWith("/case-research")) return "case-research";
-  if (pathname.startsWith("/clients")) return "clients";
-  if (pathname.startsWith("/documents")) return "documents";
-  if (pathname.startsWith("/reports")) return "reports";
-  if (pathname.startsWith("/legal-drafts")) return "legal-drafts";
-  if (pathname.startsWith("/draft/clauses")) return "clauses";
-  if (pathname.startsWith("/draft/templates")) return "templates";
-  if (pathname === "/draft") return "draft-editor";
-  if (pathname === "/admin") return "admin";
+  const lib = pathname.match(/^\/library\/?([a-z-]*)/);
+  if (lib) {
+    const seg = lib[1];
+    if (!seg || seg === "search") return "library";
+    if (seg === "acts" || seg === "sections") return "acts";
+    if (seg === "templates") return "lx-templates";
+    if (seg === "clauses") return "lx-clauses";
+    return seg;
+  }
+  const map = [["/cases", "cases"], ["/calendar", "calendar"], ["/appointments", "calendar"], ["/chat", "chat"], ["/tasks", "task"],
+    ["/calculator", "calculator"], ["/case-research", "judgments"], ["/clients", "clients"], ["/documents", "documents"], ["/reports", "reports"],
+    ["/legal-drafts", "legal-drafts"], ["/draft/clauses", "lx-clauses"], ["/draft/templates", "lx-templates"], ["/draft", "draft-editor"],
+    ["/lexi-ai", "lexi-ai"], ["/admin", "admin"]];
+  for (const [p, k] of map) if (pathname.startsWith(p)) return k;
   return null;
 }
 
-// Keys already covered by the mobile BottomNav's own buttons — everything
-// else spills into the Topbar's scrollable pill row instead of behind a
-// "More" button, so every page stays one tap away on a phone.
+// Mobile: BottomNav shows these four; everything else goes in the Topbar pill row.
 const BOTTOM_NAV_KEYS = ["dashboard", "cases", "calendar", "task"];
-
-export const MOBILE_PILL_ITEMS = [
-  ...WORKSPACE_ITEMS.filter((item) => !BOTTOM_NAV_KEYS.includes(item.key)),
-  ...NAV_GROUPS.flatMap((group) => group.items).filter((item) => !BOTTOM_NAV_KEYS.includes(item.key)),
-];
+export const MOBILE_PILL_ITEMS = NAV_SECTIONS.flatMap((s) => s.items).filter((i) => !BOTTOM_NAV_KEYS.includes(i.key));

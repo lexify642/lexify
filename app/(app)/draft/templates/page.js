@@ -1,13 +1,6 @@
-import AppShell from "@/components/layout/AppShell";
-import Topbar from "@/components/layout/Topbar";
-import TemplateBankWorkspace from "@/components/draft/TemplateBankWorkspace";
-import GoBackButton from "@/components/draft/GoBackButton";
+import { redirect } from "next/navigation";
 
-export default function TemplateBankPage() {
-  return (
-    <AppShell>
-      <Topbar leftSlot={<GoBackButton />} />
-      <TemplateBankWorkspace />
-    </AppShell>
-  );
+// Replaced by the connected Research Library.
+export default function Page() {
+  redirect("/library/templates");
 }

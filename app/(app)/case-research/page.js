@@ -1,15 +1,6 @@
-import { Suspense } from "react";
-import AppShell from "@/components/layout/AppShell";
-import Topbar from "@/components/layout/Topbar";
-import CaseResearchWorkspace from "@/components/case-research/CaseResearchWorkspace";
+import { redirect } from "next/navigation";
 
-export default function CaseResearchPage() {
-  return (
-    <AppShell>
-      <Topbar />
-      <Suspense fallback={<div className="page">Loading…</div>}>
-        <CaseResearchWorkspace />
-      </Suspense>
-    </AppShell>
-  );
+// Replaced by the connected Research Library.
+export default function Page() {
+  redirect("/library/judgments");
 }

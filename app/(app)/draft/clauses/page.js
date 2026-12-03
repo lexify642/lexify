@@ -1,14 +1,6 @@
-import AppShell from "@/components/layout/AppShell";
-import Topbar from "@/components/layout/Topbar";
-import ClauseBank from "@/components/draft/ClauseBank";
+import { redirect } from "next/navigation";
 
-export default function ClauseBankPage() {
-  return (
-    <AppShell>
-      <Topbar />
-      <div className="page">
-        <ClauseBank />
-      </div>
-    </AppShell>
-  );
+// Replaced by the connected Research Library.
+export default function Page() {
+  redirect("/library/clauses");
 }

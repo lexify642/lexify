@@ -1,5 +1,6 @@
 import Sidebar from "./Sidebar";
 import BottomNav from "./BottomNav";
+import CommandPalette from "@/components/library/CommandPalette";
 
 export default function AppShell({ children }) {
   return (
@@ -7,6 +8,7 @@ export default function AppShell({ children }) {
       <Sidebar />
       <main className="main">{children}</main>
       <BottomNav />
+      <CommandPalette />
     </div>
   );
 }
