@@ -1,0 +1,41 @@
+/* E-filing Assistant — builds on the lx-* design system in app/theme.css. */
+.ef-steps { display:flex; gap:6px; flex-wrap:wrap; margin:0 0 18px; padding:0; list-style:none; }
+.ef-steps li { display:flex; align-items:center; gap:6px; padding:6px 12px; border-radius:999px; font-size:12.5px; font-weight:500; background:var(--page-secondary); color:var(--muted); }
+.ef-steps li.on { background:var(--ink); color:#fff; }
+.ef-steps li.done { background:#ecfdf5; color:#047857; }
+.ef-form { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px 14px; }
+.ef-form .wide { grid-column:1 / -1; }
+.ef-field { display:flex; flex-direction:column; gap:5px; font-size:12.5px; color:var(--muted); }
+.ef-field .req { color:#b91c1c; margin-left:2px; }
+.ef-field .lx-input, .ef-field .lx-select { width:100%; }
+.ef-field textarea.lx-input { height:auto; min-height:70px; padding:8px 12px; resize:vertical; font-family:inherit; }
+.ef-check { display:flex; align-items:center; gap:8px; font-size:13.5px; color:var(--ink); }
+.ef-party { border:1px solid var(--line); border-radius:10px; padding:14px; margin-bottom:12px; background:#fcfcfe; }
+.ef-party-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+.ef-party-head b { font-size:13.5px; color:var(--ink); }
+.ef-actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.ef-actions.end { justify-content:flex-end; }
+.ef-savebar { position:sticky; bottom:0; z-index:5; display:flex; gap:10px; align-items:center; justify-content:flex-end; padding:12px 0; margin-top:12px; background:linear-gradient(transparent, #fff 30%); }
+.ef-check-item { display:flex; gap:10px; align-items:flex-start; padding:8px 2px; border-top:1px solid var(--line-soft); font-size:13.5px; }
+.ef-check-item:first-child { border-top:0; }
+.ef-check-item .dot { flex:none; width:20px; height:20px; border-radius:50%; display:grid; place-items:center; font-size:11px; font-weight:700; color:#fff; margin-top:1px; }
+.ef-check-item .dot.error { background:#dc2626; } .ef-check-item .dot.warn { background:#d97706; } .ef-check-item .dot.ok { background:#059669; }
+.ef-timeline { list-style:none; margin:0; padding:0 0 0 14px; border-left:2px solid var(--line); }
+.ef-timeline li { position:relative; padding:0 0 14px 12px; font-size:13px; }
+.ef-timeline li::before { content:""; position:absolute; left:-20px; top:4px; width:10px; height:10px; border-radius:50%; background:#fff; border:2px solid var(--blue); }
+.ef-timeline .meta { font-size:12px; color:var(--muted); margin-top:2px; }
+.ef-reminder { display:flex; gap:10px; align-items:flex-start; padding:10px 12px; border-radius:10px; font-size:13.5px; margin-bottom:8px; }
+.ef-reminder.urgent { background:#fef2f2; color:#991b1b; border:1px solid #fecaca; }
+.ef-reminder.due { background:#fffbeb; color:#92400e; border:1px solid #fde68a; }
+.ef-reminder.info { background:#eff6ff; color:#1e3a8a; border:1px solid #bfdbfe; }
+.ef-code { font-family:var(--font-mono); font-size:24px; letter-spacing:.12em; font-weight:600; color:var(--ink); padding:10px 16px; border:1px dashed var(--line-strong); border-radius:10px; display:inline-block; background:#fafbfd; }
+.ef-doc-row td { vertical-align:middle; }
+.ef-doc-row .lx-select, .ef-doc-row .lx-input { height:34px; font-size:13px; }
+.ef-banner { display:flex; gap:12px; align-items:flex-start; }
+.ef-banner svg { flex:none; margin-top:2px; }
+.ef-guide ol { margin:0; padding-left:20px; }
+.ef-guide li { margin:0 0 10px; line-height:1.55; font-size:13.5px; }
+.ef-guide li b { color:var(--ink); }
+.ef-pre { font-family:var(--font-mono); font-size:12px; background:#0b1220; color:#e2e8f0; border-radius:10px; padding:12px 14px; overflow:auto; max-height:320px; white-space:pre; }
+.ef-inline-err { color:#b91c1c; font-size:12.5px; }
+@media (max-width:700px) { .ef-form { grid-template-columns:1fr; } }

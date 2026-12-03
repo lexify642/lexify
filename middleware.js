@@ -3,8 +3,11 @@ import { createServerClient } from "@supabase/ssr";
 
 // Whole app is an internal firm tool — everything requires a session except
 // the login screen itself and the OTP endpoints that power it.
+// /api/ext/ is the Filing Assistant browser extension's API: it has no
+// cookie session and authenticates every request itself with a paired
+// device's bearer token (lib/efiling/extAuth.js → requireExtension).
 const PUBLIC_PATHS = ["/login"];
-const PUBLIC_API_PREFIXES = ["/api/auth/"];
+const PUBLIC_API_PREFIXES = ["/api/auth/", "/api/ext/"];
 
 function isPublicPath(pathname) {
   if (PUBLIC_PATHS.includes(pathname)) return true;

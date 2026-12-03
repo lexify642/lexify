@@ -128,6 +128,14 @@ Partnership Deed Engine config. `deed_clause_options.text_template` replaces wha
 
 RLS: select — staff. Write — manager only.
 
+### efiling_filings / efiling_documents / efiling_status_events / efiling_defects / efiling_mappings (0009)
+The E-filing Assistant (see `docs/efiling-assistant.md`). `efiling_filings` is one e-filing attempt for a matter: its own editable copy of everything the portal forms ask for (`filing_pack` jsonb — parties, court, case, Acts, advocate), the portal status as last seen, e-filing number (unique per portal), acknowledgement (`ack_attachment_id` → `attachments`), deficit court fee, cure date, CNR and registration details. `efiling_documents` is the Filing Pack — links to existing `attachments` rows with an upload slot (`doc_group`), label, order and attach state; the Document Library stays the single store of files. `efiling_status_events` is append-only history (manual / extension / system). `efiling_defects` holds registry objections and their cure state. `efiling_mappings` holds versioned, firm-taught "Lexifyi field → portal field" maps per portal page (no invented portal selectors ship with the app).
+
+RLS: same firm-wide staff model as matters — staff select/insert/update; deletes manager-only (documents: staff, since they are only links). Status events have no update policy. Mappings: staff may insert drafts only; activating/retiring/deleting is manager-only, and a partial unique index allows one active mapping per portal page.
+
+### extension_devices / extension_pairing_codes (0009)
+Paired Filing Assistant browser extensions. Only a SHA-256 hash of each device token is stored. RLS: a user sees and can revoke their own devices; admins see/revoke all; inserts happen only through `/api/ext/v1/pair` (service role). `extension_pairing_codes` (one-time, 10-minute, hashed) has RLS enabled with no policies — service role only. There are deliberately no columns anywhere for portal passwords, OTPs, CAPTCHAs, cookies or e-sign credentials.
+
 ## Storage buckets
 
 | Bucket | Public? | Read | Write |

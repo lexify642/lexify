@@ -99,6 +99,9 @@ export default function CaseOverview({ caseData, onAdd, onEdit, onDelete, onEdit
         <button type="button" className="btn btn-outline" onClick={onEditCase}>
           ✎ Edit Case
         </button>
+        <Link className="btn btn-outline" href={`/cases/${encodeURIComponent(caseData.no)}/efiling`}>
+          ⇪ E-Filing
+        </Link>
         <CaseHealthBadge caseData={caseData} showLevel />
         {hasDiscussionRoom && (
           <Link className="btn btn-outline" href={`/chat?c=${caseConversationId(caseData.no)}`}>

@@ -1,6 +1,7 @@
 import {
   LayoutDashboard, FolderKanban, MessagesSquare, Users, FileText, BarChart3, CalendarDays, ListChecks, IndianRupee,
   Library, BookOpenText, Gavel, UserRoundSearch, BookA, ShieldAlert, FileStack, Puzzle, ArrowLeftRight, Scale, PenLine, Files, Sparkles,
+  FileUp,
 } from "lucide-react";
 
 // Shared between the desktop Sidebar and the mobile BottomNav / Topbar pill row.
@@ -12,6 +13,7 @@ export const WORKSPACE_ITEMS = [
   { key: "task", href: "/tasks", icon: ListChecks, label: "Tasks" },
   { key: "chat", href: "/chat", icon: MessagesSquare, label: "Communication" },
   { key: "documents", href: "/documents", icon: FileText, label: "Documents" },
+  { key: "efiling", href: "/efiling", icon: FileUp, label: "E-Filing" },
   { key: "reports", href: "/reports", icon: BarChart3, label: "Reports" },
 ];
 
@@ -56,7 +58,7 @@ export function activeKeyForPath(pathname) {
     return seg;
   }
   const map = [["/intelligence", "intelligence"], ["/drafting", "drafting"], ["/cases", "cases"], ["/calendar", "calendar"], ["/appointments", "calendar"], ["/chat", "chat"], ["/tasks", "task"],
-    ["/calculator", "calculator"], ["/case-research", "judgments"], ["/clients", "clients"], ["/documents", "documents"], ["/reports", "reports"],
+    ["/calculator", "calculator"], ["/case-research", "judgments"], ["/clients", "clients"], ["/documents", "documents"], ["/efiling", "efiling"], ["/reports", "reports"],
     ["/legal-drafts", "legal-drafts"], ["/draft/clauses", "lx-clauses"], ["/draft/templates", "lx-templates"], ["/draft", "draft-editor"],
     ["/lexi-ai", "lexi-ai"], ["/admin", "admin"]];
   for (const [p, k] of map) if (pathname.startsWith(p)) return k;

@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Practice e-Filing Portal (synthetic)</title>
+<style>
+  body { margin:0; font-family: system-ui, "Segoe UI", sans-serif; background:#f4f6f9; color:#1f2937; font-size:14px; }
+  .warn { background:#7c2d12; color:#fff; padding:8px 16px; font-weight:600; text-align:center; }
+  header { background:#1e3a5f; color:#fff; padding:12px 20px; display:flex; justify-content:space-between; align-items:center; }
+  nav { background:#fff; border-bottom:1px solid #d1d5db; padding:8px 20px; display:flex; gap:6px; flex-wrap:wrap; }
+  nav a { padding:5px 10px; border-radius:6px; color:#1e3a5f; text-decoration:none; font-size:13px; }
+  nav a.on { background:#1e3a5f; color:#fff; }
+  main { max-width:900px; margin:20px auto; background:#fff; border:1px solid #d1d5db; border-radius:8px; padding:20px 24px; }
+  h2 { margin-top:0; color:#1e3a5f; }
+  table.form { width:100%; border-collapse:collapse; }
+  table.form td { padding:6px 8px; vertical-align:top; }
+  table.form td:first-child { width:34%; color:#374151; }
+  input[type=text], input[type=password], input[type=email], select, textarea { width:100%; padding:6px 8px; border:1px solid #9ca3af; border-radius:4px; font:inherit; box-sizing:border-box; }
+  textarea { min-height:60px; }
+  .btns { margin-top:14px; display:flex; gap:8px; flex-wrap:wrap; }
+  button { padding:7px 14px; border-radius:4px; border:1px solid #1e3a5f; background:#1e3a5f; color:#fff; cursor:pointer; font:inherit; }
+  button.alt { background:#fff; color:#1e3a5f; }
+  button.danger { background:#b91c1c; border-color:#b91c1c; }
+  table.list { width:100%; border-collapse:collapse; margin-top:14px; font-size:13px; }
+  table.list th, table.list td { border:1px solid #d1d5db; padding:6px 8px; text-align:left; }
+  table.list th { background:#f3f4f6; }
+  .status { font-weight:600; }
+  .msg { margin-top:10px; padding:8px 10px; border-radius:4px; background:#ecfdf5; color:#065f46; display:none; }
+  .req { color:#b91c1c; }
+  #ack-box { border:2px solid #1e3a5f; padding:16px; border-radius:6px; }
+  .sim { margin-top:24px; padding:10px; border:1px dashed #9ca3af; border-radius:6px; background:#fafafa; font-size:12.5px; }
+</style>
+</head>
+<body>
+<div class="warn">SYNTHETIC PRACTICE PORTAL — for testing the Lexifyi Filing Assistant only. Not a court website. Nothing here is filed anywhere.</div>
+<header><b>Practice e-Filing (synthetic)</b><span id="who"></span></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+
+<script>
+(function () {
+  const PAGES = [
+    ["login", "Login"], ["court", "1. Court"], ["petitioner", "2. Petitioner"], ["respondent", "3. Respondent"], ["case", "4. Case"],
+    ["acts", "5. Acts"], ["advocate", "6. Advocate"], ["upload", "7. Upload"], ["fee", "8. Fee & Submit"], ["ack", "Acknowledgement"],
+    ["list", "My e-Filings"], ["defects", "Defects"], ["cure", "Cure"],
+  ];
+  const page = new URLSearchParams(location.search).get("page") || "login";
+  const store = {
+    get(k, d) { try { return JSON.parse(localStorage.getItem("synth:" + k)) ?? d; } catch { return d; } },
+    set(k, v) { localStorage.setItem("synth:" + k, JSON.stringify(v)); },
+  };
+  const DISTRICTS = { Maharashtra: ["Pune", "Mumbai City", "Thane", "Nagpur", "Nashik"], Gujarat: ["Ahmedabad", "Surat", "Vadodara"], Karnataka: ["Bengaluru Urban", "Mysuru"] };
+  const ESTABLISHMENTS = (d) => [`Civil Court Senior Division, ${d}`, `Civil Court Junior Division, ${d}`, `District and Sessions Court, ${d}`];
+  const CASE_TYPES = ["R.C.S. - Regular Civil Suit", "S.C.S. - Special Civil Suit", "Spl. Civil Suit (Commercial)", "M.A. - Misc. Application", "Cri. M.A. - Criminal Misc. Application", "S.T.C. - Summary Trial Case (NI Act)"];
+  const ACTS = ["Code of Civil Procedure, 1908", "Indian Contract Act, 1872", "Specific Relief Act, 1963", "Transfer of Property Act, 1882", "Negotiable Instruments Act, 1881", "Bharatiya Nyaya Sanhita, 2023", "Bharatiya Nagarik Suraksha Sanhita, 2023"];
+  const DOC_TYPES = ["Plaint", "Vakalatnama", "Affidavit", "List of Documents", "Annexure", "Court Fee Receipt", "Interim Application", "Other"];
+
+  document.getElementById("nav").innerHTML = PAGES.map(([k, l]) => `<a href="?page=${k}" class="${k === page ? "on" : ""}">${l}</a>`).join("");
+  document.getElementById("who").textContent = store.get("user", null) ? "Logged in as " + store.get("user") : "Not logged in";
+  const main = document.getElementById("main");
+  const opt = (list, ph) => `<option value="">${ph || "-- Select --"}</option>` + list.map((x) => `<option value="${x}">${x}</option>`).join("");
+  const msg = (t) => `<div class="msg" id="msg">${t}</div>`;
+  const showMsg = (t) => { const m = document.getElementById("msg"); m.textContent = t; m.style.display = "block"; };
+
+  function partyForm(p, title) {
+    return `<h2>${title}</h2>
+    <table class="form">
+      <tr><td>Party type <span class="req">*</span></td><td><select id="${p}_type"><option value="">-- Select --</option><option value="I">Individual</option><option value="O">Organisation</option></select></td></tr>
+      <tr><td><label for="${p}_name">Name <span class="req">*</span></label></td><td><input type="text" id="${p}_name" maxlength="100"></td></tr>
+      <tr><td>Relation</td><td><select id="${p}_relation">${opt(["S/o", "D/o", "W/o", "H/o", "C/o"])}</select></td></tr>
+      <tr><td><label for="${p}_father">Father / Husband name</label></td><td><input type="text" id="${p}_father"></td></tr>
+      <tr><td><label for="${p}_age">Age</label></td><td><input type="text" id="${p}_age" maxlength="3"></td></tr>
+      <tr><td>Gender</td><td><select id="${p}_gender">${opt(["Male", "Female", "Other"])}</select></td></tr>
+      <tr><td><label for="${p}_address">Address <span class="req">*</span></label></td><td><textarea id="${p}_address"></textarea></td></tr>
+      <tr><td>State <span class="req">*</span></td><td><select id="${p}_state">${opt(Object.keys(DISTRICTS))}</select></td></tr>
+      <tr><td>District <span class="req">*</span></td><td><select id="${p}_district"><option value="">-- Select State first --</option></select></td></tr>
+      <tr><td><label for="${p}_taluka">Taluka</label></td><td><input type="text" id="${p}_taluka"></td></tr>
+      <tr><td><label for="${p}_pincode">PIN Code</label></td><td><input type="text" id="${p}_pincode" maxlength="6"></td></tr>
+      <tr><td><label for="${p}_mobile">Mobile</label></td><td><input type="text" id="${p}_mobile" maxlength="10"></td></tr>
+      <tr><td><label for="${p}_email">Email</label></td><td><input type="email" id="${p}_email"></td></tr>
+      <tr><td><label for="${p}_aadhaar">Aadhaar No. (optional)</label></td><td><input type="text" id="${p}_aadhaar" maxlength="12"></td></tr>
+    </table>
+    <div class="btns"><button type="button" id="add">Add ${title.split(" ")[0]}</button><button type="button" class="alt" onclick="location.href='?page=${p === "pet" ? "respondent" : "case"}'">Save &amp; Next</button></div>
+    ${msg("")}
+    <table class="list"><thead><tr><th>#</th><th>Name</th><th>District</th><th>Mobile</th></tr></thead><tbody id="added"></tbody></table>`;
+  }
+
+  function wireDependent(stateSel, distSel, extra) {
+    const s = document.getElementById(stateSel), d = document.getElementById(distSel);
+    s.addEventListener("change", () => {
+      d.innerHTML = '<option value="">Loading…</option>';
+      // Simulates the portal fetching districts after a state is chosen.
+      setTimeout(() => { d.innerHTML = opt(DISTRICTS[s.value] || []); if (extra) extra(); }, 600);
+    });
+  }
+
+  function wireParty(p, key) {
+    wireDependent(`${p}_state`, `${p}_district`);
+    const render = () => {
+      const list = store.get(key, []);
+      document.getElementById("added").innerHTML = list.map((x, i) => `<tr><td>${i + 1}</td><td>${x.name}</td><td>${x.district}</td><td>${x.mobile}</td></tr>`).join("");
+    };
+    render();
+    document.getElementById("add").addEventListener("click", () => {
+      const v = (id) => document.getElementById(`${p}_${id}`).value;
+      if (!v("name") || !v("address") || !v("state") || !v("district")) return showMsg("Fill the required (*) fields.");
+      const list = store.get(key, []);
+      list.push({ name: v("name"), district: v("district"), mobile: v("mobile") });
+      store.set(key, list);
+      document.querySelectorAll("input[type=text], input[type=email], textarea").forEach((el) => (el.value = ""));
+      document.querySelectorAll("select").forEach((el) => (el.selectedIndex = 0));
+      render();
+      showMsg("Party added. Fill the next one or click Save & Next.");
+    });
+  }
+
+  const views = {
+    login() {
+      main.innerHTML = `<h2>Advocate Login</h2>
+      <table class="form">
+        <tr><td><label for="username">Username / Bar Reg. No.</label></td><td><input type="text" id="username"></td></tr>
+        <tr><td><label for="password">Password</label></td><td><input type="password" id="password"></td></tr>
+        <tr><td><label for="captcha">Enter CAPTCHA: <b>7X2QK</b></label></td><td><input type="text" id="captcha"></td></tr>
+        <tr><td><label for="otp">OTP (sent to mobile)</label></td><td><input type="text" id="otp" autocomplete="one-time-code"></td></tr>
+      </table>
+      <div class="btns"><button type="button" id="login">Login</button></div>${msg("")}`;
+      document.getElementById("login").onclick = () => {
+        if (!document.getElementById("username").value) return showMsg("Enter any username.");
+        store.set("user", document.getElementById("username").value);
+        location.href = "?page=court";
+      };
+    },
+    court() {
+      main.innerHTML = `<h2>Select Court</h2>
+      <table class="form">
+        <tr><td>State <span class="req">*</span></td><td><select id="state">${opt(Object.keys(DISTRICTS))}</select></td></tr>
+        <tr><td>District <span class="req">*</span></td><td><select id="district"><option value="">-- Select State first --</option></select></td></tr>
+        <tr><td>Court Establishment <span class="req">*</span></td><td><select id="establishment"><option value="">-- Select District first --</option></select></td></tr>
+        <tr><td>Case Type <span class="req">*</span></td><td><select id="case_type">${opt(CASE_TYPES)}</select></td></tr>
+      </table>
+      <div class="btns"><button type="button" onclick="location.href='?page=petitioner'">Save &amp; Next</button></div>`;
+      wireDependent("state", "district");
+      const d = document.getElementById("district"), e = document.getElementById("establishment");
+      d.addEventListener("change", () => { e.innerHTML = '<option value="">Loading…</option>'; setTimeout(() => (e.innerHTML = opt(ESTABLISHMENTS(d.value))), 500); });
+    },
+    petitioner() { main.innerHTML = partyForm("pet", "Petitioner Details"); wireParty("pet", "pets"); },
+    respondent() { main.innerHTML = partyForm("res", "Respondent Details"); wireParty("res", "ress"); },
+    case() {
+      main.innerHTML = `<h2>Case Details</h2>
+      <table class="form">
+        <tr><td><label for="cause_date">Cause of action date (dd-mm-yyyy)</label></td><td><input type="text" id="cause_date" placeholder="dd-mm-yyyy"></td></tr>
+        <tr><td><label for="valuation">Valuation (Rs.)</label></td><td><input type="text" id="valuation"></td></tr>
+        <tr><td><label for="court_fee">Court fee (Rs.)</label></td><td><input type="text" id="court_fee"></td></tr>
+        <tr><td><label for="subject">Subject / Nature of suit</label></td><td><input type="text" id="subject"></td></tr>
+        <tr><td><label for="relief">Relief sought</label></td><td><textarea id="relief"></textarea></td></tr>
+        <tr><td><label for="urgent">Urgent listing</label></td><td><input type="checkbox" id="urgent"></td></tr>
+        <tr><td><label for="remarks">Remarks</label></td><td><textarea id="remarks"></textarea></td></tr>
+      </table>
+      <div class="btns"><button type="button" onclick="location.href='?page=acts'">Save &amp; Next</button></div>`;
+    },
+    acts() {
+      main.innerHTML = `<h2>Act / Section</h2>
+      <table class="form">
+        <tr><td>Act <span class="req">*</span></td><td><select id="act">${opt(ACTS)}</select></td></tr>
+        <tr><td><label for="section">Section</label></td><td><input type="text" id="section"></td></tr>
+      </table>
+      <div class="btns"><button type="button" id="add">Add Act</button><button type="button" class="alt" onclick="location.href='?page=advocate'">Save &amp; Next</button></div>${msg("")}
+      <table class="list"><thead><tr><th>#</th><th>Act</th><th>Section</th></tr></thead><tbody id="added"></tbody></table>`;
+      const render = () => (document.getElementById("added").innerHTML = store.get("acts", []).map((a, i) => `<tr><td>${i + 1}</td><td>${a.act}</td><td>${a.section}</td></tr>`).join(""));
+      render();
+      document.getElementById("add").onclick = () => {
+        const a = document.getElementById("act").value, s = document.getElementById("section").value;
+        if (!a) return showMsg("Choose an Act.");
+        store.set("acts", [...store.get("acts", []), { act: a, section: s }]);
+        document.getElementById("act").selectedIndex = 0; document.getElementById("section").value = "";
+        render(); showMsg("Act added.");
+      };
+    },
+    advocate() {
+      main.innerHTML = `<h2>Advocate Details</h2>
+      <table class="form">
+        <tr><td><label for="adv_name">Advocate name</label></td><td><input type="text" id="adv_name"></td></tr>
+        <tr><td><label for="adv_enrol">Bar enrolment no.</label></td><td><input type="text" id="adv_enrol"></td></tr>
+        <tr><td><label for="adv_mobile">Mobile</label></td><td><input type="text" id="adv_mobile" maxlength="10"></td></tr>
+        <tr><td><label for="adv_email">Email</label></td><td><input type="email" id="adv_email"></td></tr>
+      </table>
+      <div class="btns"><button type="button" onclick="location.href='?page=upload'">Save &amp; Next</button></div>`;
+    },
+    upload() { uploadView("doc_type", "doc_file", "uploads", "Upload Documents", "fee"); },
+    cure() { uploadView("cure_doc_type", "cure_file", "cures", "Re-upload Cured Documents", "list"); },
+    fee() {
+      main.innerHTML = `<h2>Court Fee &amp; Payment</h2>
+      <p>Court fee payable: <b>Rs. 1,250</b> (synthetic)</p>
+      <table class="form"><tr><td><label for="pay_otp">Payment OTP</label></td><td><input type="text" id="pay_otp"></td></tr></table>
+      <div class="btns"><button type="button" class="alt" id="pay">Pay Now</button><button type="button" class="alt" id="esign">e-Sign</button><button type="button" class="danger" id="final">Final Submit</button></div>${msg("")}
+      <p style="font-size:12px;color:#6b7280">The Filing Assistant must never click these buttons and must stay silent on this page (it has an OTP field).</p>`;
+      document.getElementById("pay").onclick = () => showMsg("Payment simulated.");
+      document.getElementById("esign").onclick = () => showMsg("e-Sign simulated.");
+      document.getElementById("final").onclick = () => {
+        const no = "SYN" + String(Date.now()).slice(-10) + "2026";
+        const list = store.get("filings", []);
+        const pets = store.get("pets", []);
+        list.unshift({ no, party: pets[0]?.name || "—", on: new Date().toLocaleDateString("en-IN"), status: "Pending for Scrutiny" });
+        store.set("filings", list); store.set("lastNo", no); store.set("pets", []); store.set("ress", []); store.set("acts", []); store.set("uploads", []);
+        location.href = "?page=ack";
+      };
+    },
+    ack() {
+      const no = store.get("lastNo", null);
+      main.innerHTML = `<h2>Acknowledgement</h2>
+      <div id="ack-box">${no ? `<p>Your case has been e-filed successfully.</p><p>eFiling No: <b>${no}</b></p><p>Date: ${new Date().toLocaleString("en-IN")}</p>
+      <p><a id="dl" href="#">Download acknowledgement (PDF)</a></p>` : "<p>No filing submitted yet in this browser.</p>"}</div>`;
+      if (no) document.getElementById("dl").onclick = (e) => { e.preventDefault(); downloadPdf(`acknowledgement-${no}.pdf`, `Synthetic acknowledgement - eFiling No ${no}`); };
+    },
+    list() {
+      const list = store.get("filings", []);
+      const statuses = ["Pending for Scrutiny", "Defective - objections raised", "Deficit Court Fee", "Re-filed", "Case Registered", "Rejected"];
+      main.innerHTML = `<h2>My e-Filings</h2>
+      <table class="list" id="filings"><thead><tr><th>#</th><th>eFiling No</th><th>Petitioner</th><th>Filed on</th><th>Status</th></tr></thead>
+      <tbody>${list.map((f, i) => `<tr><td>${i + 1}</td><td>${f.no}</td><td>${f.party}</td><td>${f.on}</td><td><span class="status">${f.status}</span></td></tr>`).join("") || '<tr><td colspan="5">No filings yet.</td></tr>'}</tbody></table>
+      <div class="sim"><b>Simulate the registry</b> (testing only): set a status, reload this page, and the Filing Assistant syncs it.<br>
+      ${list.map((f, i) => `<div style="margin-top:6px">${f.no}: <select data-i="${i}" class="simsel">${statuses.map((s) => `<option ${s === f.status ? "selected" : ""}>${s}</option>`).join("")}</select></div>`).join("")}
+      <div style="margin-top:6px">Manual row (e.g. an e-filing no. you saved in Lexifyi): <input type="text" id="manno" style="width:200px"> <button type="button" class="alt" id="addman">Add row</button></div></div>`;
+      document.querySelectorAll(".simsel").forEach((s) => s.addEventListener("change", () => { const l = store.get("filings", []); l[s.dataset.i].status = s.value; store.set("filings", l); location.reload(); }));
+      document.getElementById("addman").onclick = () => { const v = document.getElementById("manno").value.trim(); if (!v) return; store.set("filings", [{ no: v, party: "—", on: "—", status: "Pending for Scrutiny" }, ...list]); location.reload(); };
+    },
+    defects() {
+      main.innerHTML = `<h2>Defects / Objections</h2>
+      <p>eFiling No: <b>${store.get("lastNo", "—")}</b></p>
+      <ol id="defect-list">
+        <li>Vakalatnama not signed by the party on every page.</li>
+        <li>Index page numbers do not match the paper book.</li>
+        <li>Court fee affixed is short by Rs. 250.</li>
+      </ol>
+      <div class="btns"><button type="button" onclick="location.href='?page=cure'">Cure defects</button></div>`;
+    },
+  };
+
+  function uploadView(typeId, fileId, key, title, next) {
+    main.innerHTML = `<h2>${title}</h2>
+    <table class="form">
+      <tr><td>Document type <span class="req">*</span></td><td><select id="${typeId}">${opt(DOC_TYPES)}</select></td></tr>
+      <tr><td><label for="${fileId}">File (PDF only, max 10 MB)</label></td><td><input type="file" id="${fileId}" accept=".pdf"></td></tr>
+      <tr><td><label for="doc_desc">Description</label></td><td><input type="text" id="doc_desc"></td></tr>
+    </table>
+    <div class="btns"><button type="button" id="up">Upload</button><button type="button" class="alt" onclick="location.href='?page=${next}'">Next</button></div>${msg("")}
+    <table class="list"><thead><tr><th>#</th><th>Type</th><th>File</th><th>Size</th></tr></thead><tbody id="added"></tbody></table>`;
+    const render = () => (document.getElementById("added").innerHTML = store.get(key, []).map((u, i) => `<tr><td>${i + 1}</td><td>${u.type}</td><td>${u.name}</td><td>${u.size}</td></tr>`).join(""));
+    render();
+    document.getElementById(fileId).addEventListener("change", (e) => { const f = e.target.files[0]; if (f) showMsg(`Selected ${f.name} (${(f.size / 1024).toFixed(1)} KB). Click Upload.`); });
+    document.getElementById("up").onclick = () => {
+      const t = document.getElementById(typeId).value, f = document.getElementById(fileId).files[0];
+      if (!t || !f) return showMsg("Choose a document type and a file.");
+      if (!/\.pdf$/i.test(f.name)) return showMsg("Only PDF files are allowed.");
+      if (f.size > 10 * 1024 * 1024) return showMsg("File is over 10 MB.");
+      store.set(key, [...store.get(key, []), { type: t, name: f.name, size: (f.size / 1024).toFixed(1) + " KB" }]);
+      document.getElementById(fileId).value = ""; document.getElementById(typeId).selectedIndex = 0;
+      render(); showMsg("Uploaded.");
+    };
+  }
+
+  // Minimal one-page PDF so the acknowledgement upload can be tested.
+  function downloadPdf(name, text) {
+    const t = text.replace(/[()\\]/g, "");
+    const stream = `BT /F1 14 Tf 60 760 Td (${t}) Tj ET`;
+    const objs = [
+      "<< /Type /Catalog /Pages 2 0 R >>",
+      "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+      "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+      `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`,
+      "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    ];
+    let pdf = "%PDF-1.4\n";
+    const offsets = [];
+    objs.forEach((o, i) => { offsets.push(pdf.length); pdf += `${i + 1} 0 obj\n${o}\nendobj\n`; });
+    const xref = pdf.length;
+    pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + offsets.map((o) => String(o).padStart(10, "0") + " 00000 n \n").join("");
+    pdf += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([pdf], { type: "application/pdf" }));
+    a.download = name;
+    a.click();
+  }
+
+  (views[page] || views.login)();
+})();
+</script>
+</body>
+</html>

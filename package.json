@@ -15,7 +15,8 @@
     "cases:import": "node scripts/import-cases.mjs",
     "ai:generate": "node scripts/generate-ai-analysis.mjs",
     "email:test": "node scripts/send-test-email.mjs",
-    "demo:seed": "node scripts/seed-demo.mjs"
+    "demo:seed": "node scripts/seed-demo.mjs",
+    "test:efiling": "node --conditions=react-server --test \"tests/efiling/*.test.mjs\""
   },
   "dependencies": {
     "@fullcalendar/core": "^6.1.21",
