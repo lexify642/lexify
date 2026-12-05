@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, FolderKanban, MessagesSquare, Users, FileText, BarChart3, CalendarDays, ListChecks, IndianRupee,
-  Library, BookOpenText, Gavel, UserRoundSearch, BookA, ShieldAlert, FileStack, Puzzle, ArrowLeftRight, Scale, PenLine, Files, Sparkles,
+  Library, BookOpenText, LandPlot, Gavel, UserRoundSearch, BookA, ShieldAlert, FileStack, Puzzle, ArrowLeftRight, Scale, PenLine, Files, Sparkles,
   FileUp,
 } from "lucide-react";
 
@@ -34,6 +34,7 @@ export const DRAFTING_ITEMS = [
   { key: "drafting", href: "/drafting", icon: PenLine, label: "Drafting Engine" },
   { key: "lx-templates", href: "/library/templates", icon: FileStack, label: "Template Bank" },
   { key: "lx-clauses", href: "/library/clauses", icon: Puzzle, label: "Clause Bank" },
+  { key: "title-search", href: "/title-search", icon: LandPlot, label: "Title Search" },
   { key: "legal-drafts", href: "/legal-drafts", icon: Files, label: "Legal Drafts" },
   { key: "draft-editor", href: "/draft", icon: FileText, label: "Draft Editor" },
   { key: "lexi-ai", href: "/lexi-ai", icon: MessagesSquare, label: "Lexi AI" },
@@ -57,7 +58,7 @@ export function activeKeyForPath(pathname) {
     if (seg === "clauses") return "lx-clauses";
     return seg;
   }
-  const map = [["/intelligence", "intelligence"], ["/drafting", "drafting"], ["/cases", "cases"], ["/calendar", "calendar"], ["/appointments", "calendar"], ["/chat", "chat"], ["/tasks", "task"],
+  const map = [["/intelligence", "intelligence"], ["/title-search", "title-search"], ["/drafting", "drafting"], ["/cases", "cases"], ["/calendar", "calendar"], ["/appointments", "calendar"], ["/chat", "chat"], ["/tasks", "task"],
     ["/calculator", "calculator"], ["/case-research", "judgments"], ["/clients", "clients"], ["/documents", "documents"], ["/efiling", "efiling"], ["/reports", "reports"],
     ["/legal-drafts", "legal-drafts"], ["/draft/clauses", "lx-clauses"], ["/draft/templates", "lx-templates"], ["/draft", "draft-editor"],
     ["/lexi-ai", "lexi-ai"], ["/admin", "admin"]];
