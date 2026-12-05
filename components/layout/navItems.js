@@ -1,51 +1,52 @@
 import {
-  LayoutDashboard, FolderKanban, MessagesSquare, Users, FileText, BarChart3, CalendarDays, ListChecks, IndianRupee,
-  Library, BookOpenText, LandPlot, Gavel, UserRoundSearch, BookA, ShieldAlert, FileStack, Puzzle, ArrowLeftRight, Scale, PenLine, Files, Sparkles,
-  FileUp,
+  LayoutDashboard, FolderKanban, MessagesSquare, Users, FileText, CalendarDays, ListChecks, FileUp,
+  BookOpenText, BookA, ShieldAlert, FileStack, Puzzle, Scale, PenLine, Sparkles, UserRoundSearch, LandPlot,
+  Library, ClipboardCheck, ShieldCheck,
 } from "lucide-react";
 
-// Shared between the desktop Sidebar and the mobile BottomNav / Topbar pill row.
-export const WORKSPACE_ITEMS = [
-  { key: "dashboard", href: "/", icon: LayoutDashboard, label: "Dashboard" },
-  { key: "cases", href: "/cases", icon: FolderKanban, label: "Matters" },
-  { key: "clients", href: "/clients", icon: Users, label: "Clients" },
-  { key: "calendar", href: "/calendar", icon: CalendarDays, label: "Calendar" },
-  { key: "task", href: "/tasks", icon: ListChecks, label: "Tasks" },
-  { key: "chat", href: "/chat", icon: MessagesSquare, label: "Communication" },
-  { key: "documents", href: "/documents", icon: FileText, label: "Documents" },
-  { key: "efiling", href: "/efiling", icon: FileUp, label: "E-Filing" },
-  { key: "reports", href: "/reports", icon: BarChart3, label: "Reports" },
+// Every feature of the workspace. The Dashboard shows them as cards; every other page has a
+// "Dashboard" button and the All-features menu in the top bar (there is no sidebar).
+export const FEATURE_GROUPS = [
+  {
+    key: "practice", label: "Practice", tint: "#2563eb",
+    items: [
+      { key: "cases", href: "/cases", icon: FolderKanban, label: "Matters", desc: "Each matter is a briefcase: interview, health check, drafts, documents, hearings, fees and filings." },
+      { key: "clients", href: "/clients", icon: Users, label: "Clients", desc: "Client directory with every matter, payment and message in one place." },
+      { key: "calendar", href: "/calendar", icon: CalendarDays, label: "Calendar", desc: "Hearings, appointments and limitation dates." },
+      { key: "task", href: "/tasks", icon: ListChecks, label: "Tasks", desc: "Assign, track and close work across the team." },
+      { key: "chat", href: "/chat", icon: MessagesSquare, label: "Communication", desc: "Team and client conversations, linked to matters." },
+      { key: "documents", href: "/documents", icon: FileText, label: "Documents", desc: "Every uploaded file, tagged to a matter, client or task." },
+      { key: "efiling", href: "/efiling", icon: FileUp, label: "E-Filing", desc: "Prepare, file and track e-filings and defects." },
+    ],
+  },
+  {
+    key: "research", label: "Research & analysis", tint: "#7c3aed",
+    items: [
+      { key: "intelligence", href: "/intelligence", icon: Sparkles, label: "Case Intelligence", desc: "Facts in — offences or remedies, ingredients, defences, procedure and strategy out." },
+      { key: "title-search", href: "/title-search", icon: LandPlot, label: "Title Search", desc: "Official-portal search, Index-II / 7/12 reading, chain of title and the title report." },
+      { key: "acts", href: "/library/acts", icon: BookOpenText, label: "Bare Acts", desc: "Central and Maharashtra Acts with amendments and old-law equivalents." },
+      { key: "offences", href: "/library/offences", icon: ShieldAlert, label: "Element Library", desc: "Ingredients, evidence, defences and presumptions for each offence." },
+      { key: "dictionary", href: "/library/dictionary", icon: BookA, label: "Law Dictionary", desc: "Legal terms and maxims with Hindi, Marathi and Gujarati equivalents." },
+      { key: "fees", href: "/library/fees", icon: Scale, label: "Court Fee & Limitation", desc: "Court-fee slabs, limitation periods, linked to the matter and client." },
+      { key: "judges", href: "/library/judges", icon: UserRoundSearch, label: "Judge Analytics", desc: "Benches and outcome patterns of Supreme Court judges." },
+      { key: "library", href: "/library", icon: Library, label: "Research Home", desc: "Search all Acts, sections, terms and templates at once." },
+    ],
+  },
+  {
+    key: "drafting", label: "Drafting", tint: "#b8892d",
+    items: [
+      { key: "drafting", href: "/drafting", icon: PenLine, label: "Drafting Engine", desc: "Guided drafts plus a full Word editor, with clause alternatives for every paragraph." },
+      { key: "legal-drafts", href: "/legal-drafts", icon: FileStack, label: "Template Bank", desc: "Thousands of templates in 4 languages — open any of them in the Drafting Engine." },
+      { key: "lx-clauses", href: "/library/clauses", icon: Puzzle, label: "Clause Bank", desc: "Search clauses by language, category and risk; swap them into any draft." },
+      { key: "reviews", href: "/drafting/reviews", icon: ClipboardCheck, label: "Draft Reviews", desc: "Drafts sent for review, comments and approvals." },
+    ],
+  },
 ];
 
-// The connected legal knowledge base (Supabase lx_* tables).
-export const RESEARCH_ITEMS = [
-  { key: "library", href: "/library", icon: Library, label: "Research Home" },
-  { key: "intelligence", href: "/intelligence", icon: Sparkles, label: "Case Intelligence" },
-  { key: "acts", href: "/library/acts", icon: BookOpenText, label: "Bare Acts" },
-  { key: "judgments", href: "/library/judgments", icon: Gavel, label: "Judgments" },
-  { key: "judges", href: "/library/judges", icon: UserRoundSearch, label: "Judges" },
-  { key: "converter", href: "/library/converter", icon: ArrowLeftRight, label: "IPC → BNS Converter" },
-  { key: "offences", href: "/library/offences", icon: ShieldAlert, label: "Element Library" },
-  { key: "dictionary", href: "/library/dictionary", icon: BookA, label: "Law Dictionary" },
-  { key: "fees", href: "/library/fees", icon: Scale, label: "Court Fee & Limitation" },
-];
+export const ADMIN_ITEM = { key: "admin", href: "/admin", icon: ShieldCheck, label: "Admin Panel", desc: "Add, edit and delete every table in the database, by Excel or by form." };
+export const DASHBOARD_ITEM = { key: "dashboard", href: "/", icon: LayoutDashboard, label: "Dashboard" };
 
-export const DRAFTING_ITEMS = [
-  { key: "drafting", href: "/drafting", icon: PenLine, label: "Drafting Engine" },
-  { key: "lx-templates", href: "/library/templates", icon: FileStack, label: "Template Bank" },
-  { key: "lx-clauses", href: "/library/clauses", icon: Puzzle, label: "Clause Bank" },
-  { key: "title-search", href: "/title-search", icon: LandPlot, label: "Title Search" },
-  { key: "legal-drafts", href: "/legal-drafts", icon: Files, label: "Legal Drafts" },
-  { key: "draft-editor", href: "/draft", icon: FileText, label: "Draft Editor" },
-  { key: "lexi-ai", href: "/lexi-ai", icon: MessagesSquare, label: "Lexi AI" },
-  { key: "calculator", href: "/calculator", icon: IndianRupee, label: "Fee Estimator" },
-];
-
-export const NAV_SECTIONS = [
-  { key: "workspace", label: "Practice", items: WORKSPACE_ITEMS },
-  { key: "research", label: "Research", items: RESEARCH_ITEMS },
-  { key: "drafting", label: "Drafting", items: DRAFTING_ITEMS },
-];
+export const ALL_FEATURES = FEATURE_GROUPS.flatMap((g) => g.items.map((i) => ({ ...i, group: g.key, tint: g.tint })));
 
 export function activeKeyForPath(pathname) {
   if (pathname === "/") return "dashboard";
@@ -54,18 +55,18 @@ export function activeKeyForPath(pathname) {
     const seg = lib[1];
     if (!seg || seg === "search") return "library";
     if (seg === "acts" || seg === "sections") return "acts";
-    if (seg === "templates") return "lx-templates";
     if (seg === "clauses") return "lx-clauses";
     return seg;
   }
-  const map = [["/intelligence", "intelligence"], ["/title-search", "title-search"], ["/drafting", "drafting"], ["/cases", "cases"], ["/calendar", "calendar"], ["/appointments", "calendar"], ["/chat", "chat"], ["/tasks", "task"],
-    ["/calculator", "calculator"], ["/case-research", "judgments"], ["/clients", "clients"], ["/documents", "documents"], ["/efiling", "efiling"], ["/reports", "reports"],
-    ["/legal-drafts", "legal-drafts"], ["/draft/clauses", "lx-clauses"], ["/draft/templates", "lx-templates"], ["/draft", "draft-editor"],
-    ["/lexi-ai", "lexi-ai"], ["/admin", "admin"]];
+  const map = [["/intelligence", "intelligence"], ["/title-search", "title-search"], ["/drafting/reviews", "reviews"], ["/drafting", "drafting"], ["/cases", "cases"],
+    ["/calendar", "calendar"], ["/appointments", "calendar"], ["/chat", "chat"], ["/tasks", "task"], ["/clients", "clients"], ["/documents", "documents"],
+    ["/efiling", "efiling"], ["/legal-drafts", "legal-drafts"], ["/admin", "admin"]];
   for (const [p, k] of map) if (pathname.startsWith(p)) return k;
   return null;
 }
 
-// Mobile: BottomNav shows these four; everything else goes in the Topbar pill row.
-const BOTTOM_NAV_KEYS = ["dashboard", "cases", "calendar", "task"];
-export const MOBILE_PILL_ITEMS = NAV_SECTIONS.flatMap((s) => s.items).filter((i) => !BOTTOM_NAV_KEYS.includes(i.key));
+export function featureForPath(pathname) {
+  const k = activeKeyForPath(pathname);
+  if (k === "admin") return ADMIN_ITEM;
+  return ALL_FEATURES.find((f) => f.key === k) || null;
+}

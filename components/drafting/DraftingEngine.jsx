@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { FileDown, Loader2, PenLine } from "lucide-react";
+import { FileDown, Loader2, PenLine, FileType2 } from "lucide-react";
 import { initEngine } from "./engineCore";
 
 // Premium shell around the Lexifyi Drafting Engine. The engine itself (fields, choices,
 // live draft, checks, 4 languages, export/import of parameters) runs exactly as in the
 // standalone engine; this component only provides the page skeleton and loads the data.
-export default function DraftingEngine({ startId }) {
+export default function DraftingEngine({ startId, hidden, onOpenInWord, modeSwitch }) {
   const ref = useRef(null);
   const api = useRef(null);
   const [state, setState] = useState("loading");
@@ -44,9 +44,10 @@ export default function DraftingEngine({ startId }) {
   }
 
   return (
-    <div className="de-root" ref={ref}>
+    <div className="de-root" ref={ref} style={hidden ? { display: "none" } : undefined}>
       <header className="de-bar">
         <div className="de-brand"><span className="de-logo"><PenLine size={16} /></span><h1 id="hTitle">Drafting Engine</h1></div>
+        {modeSwitch}
         <select id="selDoc" aria-label="Document" />
         <span className="kind" id="kindTag" />
         <select id="selLang" aria-label="Language" defaultValue="en">
@@ -66,6 +67,11 @@ export default function DraftingEngine({ startId }) {
           <div id="jump" aria-label="Jump to clause" />
           <div id="tools">
             <button className="btn pri" id="bCopy" />
+            {onOpenInWord && (
+              <button className="btn pri" type="button" onClick={() => api.current && onOpenInWord({ text: api.current.plain(), title: api.current.title() })}>
+                <FileType2 size={14} /> Open in Word editor
+              </button>
+            )}
             <button className="btn" type="button" onClick={downloadWord}><FileDown size={14} /> Word</button>
             <button className="btn" id="bPrint" hidden />
             <button className="btn" id="bExport" />

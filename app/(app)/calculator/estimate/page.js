@@ -1,10 +1,6 @@
-import CalculatorWizardShell from "@/components/calculator/CalculatorWizardShell";
-import CalculatorEstimateWorkspace from "@/components/calculator/CalculatorEstimateWorkspace";
+import { redirect } from "next/navigation";
 
-export default function CalculatorEstimatePage() {
-  return (
-    <CalculatorWizardShell stepKey="estimate">
-      <CalculatorEstimateWorkspace />
-    </CalculatorWizardShell>
-  );
+// Removed — Fee Estimator — merged into Court Fee & Limitation.
+export default function Page() {
+  redirect("/library/fees");
 }

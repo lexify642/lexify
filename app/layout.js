@@ -3,6 +3,8 @@ import "./theme.css";
 import "./case-intel.css";
 import "./drafting.css";
 import "./title-search.css";
+import "./shell.css";
+import "./workspace.css";
 
 export const metadata = {
   title: "LEXIFYI",

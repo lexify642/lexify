@@ -10,7 +10,7 @@ export function buildReviewNotifications(reviewRequests, drafts) {
       return {
         id: `review-${r.id}`,
         type: "reviewStatus",
-        href: "/draft/reviews",
+        href: "/drafting/reviews",
         message: `"${draft?.title || "Draft"}" — ${r.status} (sent to ${recipient})`,
         timestamp: r.sentAt,
       };

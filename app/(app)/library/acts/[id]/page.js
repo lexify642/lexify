@@ -48,7 +48,7 @@ export default async function ActPage({ params, searchParams }) {
         <div className="lx-note" style={{ marginBottom: 16 }}>
           <b>Repealed.</b> {act.status_note}{" "}
           {replaced && <>See <Link href={hrefFor.act(replaced.act_id)} style={{ textDecoration: "underline" }}>{replaced.title}</Link>. </>}
-          {["CEN-1860-45", "CEN-1974-2", "CEN-1872-1"].includes(id) && <>Use the <Link href="/library/converter" style={{ textDecoration: "underline" }}>IPC/CrPC/IEA → BNS/BNSS/BSA converter</Link>.</>}
+          
         </div>
       )}
       {replaces?.length > 0 && (

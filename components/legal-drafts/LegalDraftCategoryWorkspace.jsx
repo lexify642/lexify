@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Download, Eye } from "lucide-react";
+import { Download, Eye, PenLine } from "lucide-react";
 import {
   LANGUAGES,
   categoryDescription,
@@ -85,7 +85,7 @@ export default function LegalDraftCategoryWorkspace({ slug }) {
     <div className="page">
       <div className="heading-row">
         <div>
-          <p className="eyebrow">LEGAL DRAFTS</p>
+          <p className="eyebrow">TEMPLATE BANK</p>
           <h1 className="page-title">{name}</h1>
           <p className="page-subtitle">{categoryDescription(category, language)}</p>
         </div>
@@ -121,6 +121,14 @@ export default function LegalDraftCategoryWorkspace({ slug }) {
                     >
                       <Eye size={17} strokeWidth={1.8} />
                     </button>
+                    <Link
+                      className="icon-btn"
+                      aria-label="Edit in Drafting Engine"
+                      title="Edit in Drafting Engine"
+                      href={`/drafting?mode=word&ld=${encodeURIComponent(category.slug)}&sub=${encodeURIComponent(item.id)}&language=${language}`}
+                    >
+                      <PenLine size={17} strokeWidth={1.8} />
+                    </Link>
                     <button
                       type="button"
                       className="icon-btn"
@@ -166,7 +174,10 @@ export default function LegalDraftCategoryWorkspace({ slug }) {
             >
               <Eye size={16} strokeWidth={2} /> {t(language, "preview")}
             </button>
-            <button type="button" className="btn" onClick={() => handleDownload({ downloadUrl: category.downloadUrl })}>
+            <Link className="btn" href={`/drafting?mode=word&ld=${encodeURIComponent(category.slug)}&language=${language}`}>
+              <PenLine size={16} strokeWidth={2} /> Edit in Drafting Engine
+            </Link>
+            <button type="button" className="btn btn-outline" onClick={() => handleDownload({ downloadUrl: category.downloadUrl })}>
               <Download size={16} strokeWidth={2} /> {t(language, "downloadButton", name)}
             </button>
           </div>

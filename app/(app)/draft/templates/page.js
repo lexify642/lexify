@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-// Replaced by the connected Research Library.
+// Removed — merged into Template Bank.
 export default function Page() {
-  redirect("/library/templates");
+  redirect("/legal-drafts");
 }

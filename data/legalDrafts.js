@@ -61,8 +61,8 @@ export function translatePracticeArea(practiceArea, language) {
 // single English template can't just be re-used with swapped nouns).
 export const UI_TRANSLATIONS = {
   english: {
-    pageTitle: "Legal Drafts Directory",
-    pageSubtitle: "Browse ready-to-use legal draft formats by category, practice area and language.",
+    pageTitle: "Template Bank",
+    pageSubtitle: "Ready-to-use formats and clause-built templates in four languages. Open any template in the Drafting Engine to edit it.",
     searchPlaceholder: "Search legal drafts, agreements, affidavits, notices...",
     allPracticeAreas: "All practice areas",
     countLabel: (count, lang) => `${count} draft categor${count === 1 ? "y" : "ies"} available in ${lang}.`,
@@ -83,7 +83,7 @@ export const UI_TRANSLATIONS = {
     notFound: (slug) => `No legal draft category found for "${slug}".`,
   },
   hindi: {
-    pageTitle: "कानूनी ड्राफ्ट निर्देशिका",
+    pageTitle: "टेम्पलेट बैंक",
     pageSubtitle: "श्रेणी, अभ्यास क्षेत्र और भाषा के अनुसार तैयार कानूनी ड्राफ्ट प्रारूप ब्राउज़ करें।",
     searchPlaceholder: "कानूनी ड्राफ्ट, समझौते, शपथपत्र, नोटिस आदि खोजें...",
     allPracticeAreas: "सभी अभ्यास क्षेत्र",
@@ -105,7 +105,7 @@ export const UI_TRANSLATIONS = {
     notFound: (slug) => `"${slug}" के लिए कोई कानूनी ड्राफ्ट श्रेणी नहीं मिली।`,
   },
   marathi: {
-    pageTitle: "कायदेशीर मसुदा निर्देशिका",
+    pageTitle: "टेम्पलेट बँक",
     pageSubtitle: "श्रेणी, सराव क्षेत्र व भाषेनुसार तयार कायदेशीर मसुदा नमुने पहा.",
     searchPlaceholder: "कायदेशीर मसुदे, करार, प्रतिज्ञापत्र, नोटिस इत्यादी शोधा...",
     allPracticeAreas: "सर्व सराव क्षेत्र",
@@ -127,7 +127,7 @@ export const UI_TRANSLATIONS = {
     notFound: (slug) => `"${slug}" साठी कोणतीही कायदेशीर मसुदा श्रेणी आढळली नाही.`,
   },
   gujarati: {
-    pageTitle: "કાનૂની ડ્રાફ્ટ ડિરેક્ટરી",
+    pageTitle: "ટેમ્પલેટ બેંક",
     pageSubtitle: "કેટેગરી, પ્રેક્ટિસ ક્ષેત્ર અને ભાષા પ્રમાણે તૈયાર કાનૂની ડ્રાફ્ટ ફોર્મેટ બ્રાઉઝ કરો.",
     searchPlaceholder: "કાનૂની ડ્રાફ્ટ, કરાર, સોગંદનામા, નોટિસ વગેરે શોધો...",
     allPracticeAreas: "બધા પ્રેક્ટિસ ક્ષેત્રો",

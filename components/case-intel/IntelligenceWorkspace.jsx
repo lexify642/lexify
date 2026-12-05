@@ -7,6 +7,10 @@ import {
   ChevronRight, Landmark, Swords, ListChecks, Loader2, History, MapPin, CalendarDays, UserRound, Info,
 } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { useSearchParams } from "next/navigation";
+import { useCases } from "@/components/cases/CasesContext";
+import { listRecords, saveRecord } from "@/lib/matterRecords.client";
+import ConnectedTools from "@/components/cases/ConnectedTools";
 
 const SAMPLES = [
   {
@@ -52,6 +56,40 @@ export default function IntelligenceWorkspace() {
   const matchRef = useRef(null);
   const [judges, setJudges] = useState([]);
   const [history, setHistory] = useState([]);
+  const sp = useSearchParams();
+  const { cases } = useCases();
+  const [caseNo, setCaseNo] = useState(sp.get("case") || "");
+  const [savedMsg, setSavedMsg] = useState("");
+  const matter = cases.find((c) => c.no === caseNo) || null;
+
+  // Linked to a matter: start from the client interview saved in the matter's briefcase.
+  useEffect(() => {
+    if (!caseNo) return;
+    listRecords(caseNo, "interview").then((rows) => {
+      const iv = rows[0]?.data;
+      if (!iv) return;
+      setForm((f) => (f.facts ? f : {
+        ...f,
+        facts: [iv.facts, iv.opponent ? `Opposite party: ${iv.opponent}.` : "", iv.relief ? `Client wants: ${iv.relief}.` : ""].filter(Boolean).join(" "),
+        incidentDate: iv.incidentDate || f.incidentDate,
+        location: iv.place || f.location,
+        side: iv.side || f.side,
+      }));
+    }).catch(() => {});
+  }, [caseNo]);
+
+  async function saveToMatter() {
+    if (!matter || !report) return;
+    try {
+      await saveRecord(matter.no, "intelligence", `Case Intelligence — ${report.matches.slice(0, 2).map((x) => x.name).join(", ") || "no match"}`, {
+        input: report.input, matches: report.matches.map((x) => ({ id: x.id, name: x.name, act: x.act, kind: x.kind, covered: x.covered, total: x.total,
+          provisions: (x.provisions || []).slice(0, 4).map((pv) => ({ section_id: pv.section_id, act_section: `${pv.act} s. ${pv.section}`, title: pv.offence })),
+          missing: (x.ingredients || []).filter((g) => !g.shown).map((g) => g.ingredient) })),
+        governing_law: report.governing_law,
+      });
+      setSavedMsg("Saved to the matter"); setTimeout(() => setSavedMsg(""), 3000);
+    } catch (e) { setSavedMsg(e.message); }
+  }
 
   useEffect(() => { try { setHistory(JSON.parse(localStorage.getItem(STORE) || "[]")); } catch {} }, []);
   useEffect(() => {
@@ -93,6 +131,13 @@ export default function IntelligenceWorkspace() {
           <p>Lexifyi reads your facts, finds the offences or causes of action they point to, applies the law in force on the incident date, checks every ingredient, and brings out defences, presumptions, procedure and comparable Supreme Court judgments.</p>
         </div>
         <form className="ci-form" onSubmit={run}>
+          <label className="ci-field">
+            <span>Matter (optional — fills the facts from the client interview and lets you save the report)</span>
+            <select value={caseNo} onChange={(e) => setCaseNo(e.target.value)}>
+              <option value="">Not linked to a matter</option>
+              {cases.map((c) => <option key={c.no} value={c.no}>{c.parties} · {c.number || c.no}</option>)}
+            </select>
+          </label>
           <label className="ci-field ci-facts">
             <span>Facts of the case <b>*</b></span>
             <textarea value={form.facts} onChange={set("facts")} rows={8} placeholder="Write the facts in plain language — who did what, to whom, when and where, what was demanded or taken, what documents exist. E.g. “My client’s wife died of burns at the matrimonial home… her parents allege dowry demands…”" />
@@ -168,11 +213,14 @@ export default function IntelligenceWorkspace() {
                 <h2>{report.matches.length ? `${report.matches.length} provisions apply to these facts` : "No provision matched strongly"}</h2>
               </div>
               <div style={{ display: "flex", gap: 8 }}>
+                {savedMsg && <span className="lx-badge green">{savedMsg}</span>}
+                {matter && <button className="lx-btn sm" onClick={saveToMatter}>Save to matter</button>}
                 <button className="lx-btn ghost sm" onClick={() => setReport(null)}><RotateCcw size={14} /> New</button>
                 <button className="lx-btn sm" onClick={() => window.print()}><Printer size={14} /> Print / PDF</button>
               </div>
             </div>
             <div className="ci-facts-box"><b>Facts:</b> {report.input.facts}</div>
+            <ConnectedTools caseNo={caseNo} report={report} />
             <div className="ci-strip">
               {report.governing_law && (
                 <div className={`ci-law ${report.governing_law.old ? "old" : ""}`}>

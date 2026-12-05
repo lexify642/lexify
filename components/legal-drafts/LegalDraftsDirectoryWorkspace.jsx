@@ -1,6 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { FileStack, ArrowUpRight, Eye, PenLine } from "lucide-react";
+import { getJson, editHref, TemplatePreviewModal } from "./templateBankShared";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   LANGUAGES,
@@ -24,7 +27,27 @@ export default function LegalDraftsDirectoryWorkspace() {
   const initialLanguage = LANGUAGE_IDS.includes(urlLanguage) ? urlLanguage : "english";
 
   const [language, setLanguage] = useState(initialLanguage);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(searchParams.get("q") || "");
+  const [types, setTypes] = useState(null);
+  const [hits, setHits] = useState([]);
+  const [preview, setPreview] = useState(null);
+
+  useEffect(() => {
+    let live = true;
+    setTypes(null);
+    getJson(`/api/template-bank?lang=${language}`).then((j) => live && setTypes(j.data)).catch(() => live && setTypes([]));
+    return () => { live = false; };
+  }, [language]);
+
+  useEffect(() => {
+    const term = search.trim();
+    if (term.length < 3) { setHits([]); return undefined; }
+    let live = true;
+    const t = setTimeout(() => {
+      getJson(`/api/template-bank?lang=${language}&q=${encodeURIComponent(term)}`).then((j) => live && setHits(j.data || [])).catch(() => {});
+    }, 300);
+    return () => { live = false; clearTimeout(t); };
+  }, [search, language]);
   const [practiceArea, setPracticeArea] = useState("");
 
   // Single source of truth for the selected language, persisted to the URL
@@ -91,6 +114,22 @@ export default function LegalDraftsDirectoryWorkspace() {
         <p className="library-summary">{t(language, "countLabel", filtered.length, nativeLanguageLabel)}</p>
       </section>
 
+      {hits.length > 0 && (
+        <section className="tb-section">
+          <div className="tb-section-head"><h2>Templates matching “{search.trim()}”</h2><Link className="link" href={`/legal-drafts/type/all?language=${language}&q=${encodeURIComponent(search.trim())}`}>See all →</Link></div>
+          <div className="tb-list">
+            {hits.slice(0, 8).map((r) => (
+              <div key={r.template_id} className="tb-row">
+                <div className="tb-row-main"><b>{r.name}</b><span>{[r.builder_document || r.document_type, r.law_area].filter(Boolean).join(" · ")}</span></div>
+                <button className="lx-btn ghost sm" onClick={() => setPreview(r.template_id)}><Eye size={14} /> Preview</button>
+                <Link className="lx-btn sm" href={editHref(r.template_id)}><PenLine size={14} /> Edit template</Link>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <div className="tb-section-head"><h2>Formats</h2><span className="lx-muted">Ready documents you can preview, download or open in the Drafting Engine</span></div>
       {filtered.length ? (
         <div className="legal-draft-grid">
           {filtered.map((c) => (
@@ -103,6 +142,18 @@ export default function LegalDraftsDirectoryWorkspace() {
           <span>{t(language, "noResultsBody")}</span>
         </div>
       )}
+
+      <div className="tb-section-head" style={{ marginTop: 28 }}><h2>Templates by document type</h2><span className="lx-muted">{types ? `${types.reduce((a, x) => a + x.n, 0).toLocaleString("en-IN")} clause-built templates` : "Loading…"}</span></div>
+      <div className="tb-type-grid">
+        {(types || []).map((ty) => (
+          <Link key={ty.doc_type} className="tb-type" href={`/legal-drafts/type/${encodeURIComponent(ty.doc_type)}?language=${language}`}>
+            <span className="ic"><FileStack size={17} /></span>
+            <span className="tx"><b>{ty.doc_type}</b><span>{ty.n} template{ty.n === 1 ? "" : "s"}{ty.law_area ? ` · ${ty.law_area}` : ""}</span></span>
+            <ArrowUpRight size={14} className="go" />
+          </Link>
+        ))}
+      </div>
+      <TemplatePreviewModal id={preview} onClose={() => setPreview(null)} />
     </div>
   );
 }

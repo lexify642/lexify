@@ -295,7 +295,7 @@ export default function ReviewTab({ editor, draft, activePanel, onTogglePanel, u
           )}
           <div className="ribbon-stack">
             <Small icon={History} label="Versions" onClick={() => setOpenModal("versions")} />
-            <Small icon={LayoutDashboard} label="Review Dashboard" onClick={() => router.push("/draft/reviews")} />
+            <Small icon={LayoutDashboard} label="Review Dashboard" onClick={() => router.push("/drafting/reviews")} />
             {pendingReviews > 0 && <span className="badge orange">{pendingReviews} pending</span>}
           </div>
         </div>

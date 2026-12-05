@@ -23,7 +23,7 @@ export default async function JudgePage({ params }) {
     <>
       <Crumbs items={[{ label: "Research", href: "/library" }, { label: "Judges", href: "/library/judges" }, { label: judge.name }]} />
       <Head eyebrow="Supreme Court of India" title={`Justice ${judge.name}`} sub={`Judgments on record ${judge.first_year}–${judge.last_year}`}>
-        <Link className="lx-btn" href={`/library/judgments?judge=${encodeURIComponent(id)}`}>All judgments on the bench</Link>
+        
       </Head>
       <div className="lx-grid c4" style={{ marginBottom: 18 }}>
         <div className="lx-card lx-stat"><div className="n">{n(judge.judgments)}</div><div className="l">Judgments on the bench</div></div>

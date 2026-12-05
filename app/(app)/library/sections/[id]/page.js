@@ -117,9 +117,6 @@ export default async function SectionPage({ params }) {
                     </li>
                   ))}
                 </ul>
-                {jsR.count > judgments.length && (
-                  <Link className="lx-btn ghost sm" href={`/library/judgments?section=${encodeURIComponent(id)}`}>All {n(jsR.count)} judgments →</Link>
-                )}
               </>
             )}
           </Card>

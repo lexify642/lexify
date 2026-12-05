@@ -1,12 +1,6 @@
-import AppShell from "@/components/layout/AppShell";
-import Topbar from "@/components/layout/Topbar";
-import ReviewDashboard from "@/components/draft/ReviewDashboard";
+import { redirect } from "next/navigation";
 
-export default function ReviewDashboardPage() {
-  return (
-    <AppShell>
-      <Topbar />
-      <ReviewDashboard />
-    </AppShell>
-  );
+// Removed — moved to /drafting/reviews.
+export default function Page() {
+  redirect("/drafting/reviews");
 }

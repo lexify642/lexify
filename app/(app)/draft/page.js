@@ -1,12 +1,6 @@
-import AppShell from "@/components/layout/AppShell";
-import Topbar from "@/components/layout/Topbar";
-import DraftEditorWorkspace from "@/components/draft/DraftEditorWorkspace";
+import { redirect } from "next/navigation";
 
-export default function DraftPage() {
-  return (
-    <AppShell>
-      <Topbar />
-      <DraftEditorWorkspace />
-    </AppShell>
-  );
+// Removed — Draft Editor — merged into the Drafting Engine (Word editor mode).
+export default function Page() {
+  redirect("/drafting?mode=word");
 }

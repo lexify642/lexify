@@ -81,7 +81,7 @@ export default async function OffencePage({ params }) {
             {!top.length ? <p className="lx-muted" style={{ margin: 0, fontSize: 13 }}>None tagged.</p> : (
               <ul className="lx-list">{top.map((j) => <li key={j.jid}><Link className="lx-row" href={hrefFor.judgment(j.jid)}><span><div className="lx-row-title" style={{ fontSize: 13 }}>{j.title}</div><div className="lx-row-sub">{j.citation} · {j.year}</div></span></Link></li>)}</ul>
             )}
-            {jsR.count > top.length && <Link className="lx-btn ghost sm" href={`/library/judgments?section=${encodeURIComponent(o.section_id)}`}>All {n(jsR.count)} →</Link>}
+            
           </Card>
           {o.related && <Card title="Related provisions"><div className="lx-row-sub" style={{ marginTop: 0 }}>{o.related}</div></Card>}
           <Card title="Status"><span className="lx-badge amber">{ing?.[0]?.status || "Under Review"}</span></Card>

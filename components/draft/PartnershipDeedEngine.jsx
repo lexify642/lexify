@@ -126,7 +126,7 @@ ${buildDeedBodyHtml()}
       type: "Agreement",
       blocks: [{ html: buildDeedBodyHtml() }],
     });
-    router.push("/draft");
+    router.push("/drafting?mode=word");
     return entry;
   }
 

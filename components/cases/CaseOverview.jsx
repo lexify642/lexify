@@ -16,6 +16,9 @@ import AttachFileMenu from "@/components/chat/AttachFileMenu";
 import TaskModal from "@/components/tasks/TaskModal";
 import CaseHealthBadge from "@/components/intelligence/CaseHealthBadge";
 import CaseInsightsPanel from "./CaseInsightsPanel";
+import ClientInterview from "./ClientInterview";
+import CaseHealthCheck from "./CaseHealthCheck";
+import MatterRecordsList from "./MatterRecordsList";
 import { useRouter } from "next/navigation";
 import { useClauseWorkspace } from "@/components/draft/ClauseWorkspaceContext";
 import ViewCollectionModal from "@/components/draft/clause-bank/ViewCollectionModal";
@@ -23,12 +26,15 @@ import { useDrafts } from "@/components/draft/DraftsContext";
 import { useDraftReview } from "@/components/draft/DraftReviewContext";
 
 const TABS = [
+  { key: "interview", label: "Client Interview" },
+  { key: "health", label: "Case Health Check" },
   { key: "client", label: "Client Details" },
   { key: "hearing", label: "Upcoming Hearing" },
   { key: "previousDates", label: "Previous Dates" },
   { key: "notes", label: "Notes" },
   { key: "tasks", label: "Tasks" },
   { key: "documents", label: "Linked Drafts & Documents" },
+  { key: "saved", label: "Saved Research" },
   { key: "insights", label: "Insights" },
 ];
 
@@ -40,6 +46,7 @@ const TASK_GROUPS = [
 
 export default function CaseOverview({ caseData, onAdd, onEdit, onDelete, onEditCase, initialTab }) {
   const [activeTab, setActiveTab] = useState(TABS.some((t) => t.key === initialTab) ? initialTab : TABS[0].key);
+  const [healthRun, setHealthRun] = useState(0);
   const [expandedId, setExpandedId] = useState(null);
   const [taskModalOpen, setTaskModalOpen] = useState(false);
   const [viewingCollection, setViewingCollection] = useState(null);
@@ -63,7 +70,7 @@ export default function CaseOverview({ caseData, onAdd, onEdit, onDelete, onEdit
 
   function openDraftEditor(draftId) {
     setActiveDraftId(draftId);
-    router.push("/draft");
+    router.push(`/drafting?mode=word&draft=${draftId}`);
   }
 
   async function handleDocumentFileChange(event) {
@@ -139,6 +146,9 @@ export default function CaseOverview({ caseData, onAdd, onEdit, onDelete, onEdit
       </div>
 
       <div className="case-tab-panel">
+        {activeTab === "interview" && <ClientInterview caseNo={caseData.no} onRunHealth={() => { setHealthRun(Date.now()); setActiveTab("health"); }} />}
+        {activeTab === "health" && <CaseHealthCheck caseNo={caseData.no} runToken={healthRun} />}
+        {activeTab === "saved" && <MatterRecordsList caseNo={caseData.no} />}
         {activeTab === "client" && (
           <section className="drawer-section">
             <div className="drawer-section-title">
@@ -344,9 +354,9 @@ export default function CaseOverview({ caseData, onAdd, onEdit, onDelete, onEdit
             )}
 
             <div className="drawer-section-title" style={{ marginTop: 22 }}>
-              <h3>Draft Editor Documents</h3>
-              <Link className="link" href="/draft">
-                Open Draft Editor →
+              <h3>Drafts</h3>
+              <Link className="link" href={`/drafting?mode=word&case=${encodeURIComponent(caseData.no)}`}>
+                Open Drafting Engine →
               </Link>
             </div>
             {caseDrafts.length ? (
@@ -370,7 +380,7 @@ export default function CaseOverview({ caseData, onAdd, onEdit, onDelete, onEdit
 
             <div className="drawer-section-title" style={{ marginTop: 22 }}>
               <h3>Clause Collections</h3>
-              <Link className="link" href="/draft/clauses">
+              <Link className="link" href="/library/clauses">
                 Open Clause Bank →
               </Link>
             </div>

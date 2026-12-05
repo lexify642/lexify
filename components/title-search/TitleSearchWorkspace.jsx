@@ -7,6 +7,10 @@ import {
   CheckCircle2, CircleDashed, XCircle, Printer, ScanText, Sparkles, ChevronRight, Info, ArrowRight,
 } from "lucide-react";
 import DownloadDocx from "@/components/library/DownloadDocx";
+import { useSearchParams } from "next/navigation";
+import { useCases } from "@/components/cases/CasesContext";
+import { listRecords, saveRecord, updateRecord } from "@/lib/matterRecords.client";
+import ConnectedTools from "@/components/cases/ConnectedTools";
 import { DOC_TYPES, NATURE_LABEL, detectType, parseByType } from "@/lib/titleSearch/parse";
 import { buildChain, runRules, summarise } from "@/lib/titleSearch/rules";
 import { buildReport, buildCertificate, isClear } from "@/lib/titleSearch/report";
@@ -146,6 +150,36 @@ export default function TitleSearchWorkspace() {
   const [edited, setEdited] = useState({ report: false, certificate: false });
   const fileRef = useRef(null);
   const ready = useRef(false);
+  const sp = useSearchParams();
+  const { cases } = useCases();
+  const [caseNo, setCaseNo] = useState(sp.get("case") || "");
+  const [recId, setRecId] = useState(null);
+  const [saveMsg, setSaveMsg] = useState("");
+  const matter = cases.find((c) => c.no === caseNo) || null;
+
+  // A title search saved in the matter's briefcase is reopened when you come from the matter.
+  useEffect(() => {
+    if (!caseNo) { setRecId(null); return; }
+    listRecords(caseNo, "title_search").then((rows) => {
+      const r = rows[0];
+      if (!r) { setRecId(null); return; }
+      setRecId(r.id);
+      if (sp.get("case") === caseNo && r.data?.p) {
+        setP({ ...EMPTY, ...r.data.p }); setDocs(r.data.docs || []); setFlagState(r.data.flagState || {});
+      }
+    }).catch(() => {});
+  }, [caseNo]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function saveToMatter() {
+    if (!matter) return;
+    const data = { p, docs: docs.map(({ text, ...d }) => ({ ...d, text: (text || "").slice(0, 8000) })), flagState };
+    const title = `Title search — ${[p.village, p.survey].filter(Boolean).join(" ") || "property"}`;
+    try {
+      if (recId) await updateRecord(recId, { title, data });
+      else setRecId((await saveRecord(matter.no, "title_search", title, data)).id);
+      setSaveMsg("Saved to the matter"); setTimeout(() => setSaveMsg(""), 3000);
+    } catch (e) { setSaveMsg(e.message); }
+  }
 
   useEffect(() => {
     const s = load();
@@ -230,9 +264,18 @@ export default function TitleSearchWorkspace() {
           <h1>Title Search</h1>
           <p className="lx-muted" style={{ maxWidth: 760 }}>Search on the official portals, drop in Index-II, 7/12, deeds and CERSAI / court reports. Lexifyi reads them (Marathi + English), lays out the chain of title, flags issues against the Element Library rules, and drafts the Title Search Report and Title Certificate for you to confirm and sign.</p>
         </div>
-        <button className="lx-btn ghost sm" onClick={reset}><RotateCcw size={14} /> New search</button>
+        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+          <select className="lx-select" style={{ height: 32 }} value={caseNo} onChange={(e) => setCaseNo(e.target.value)} aria-label="Matter">
+            <option value="">Not linked to a matter</option>
+            {cases.map((c) => <option key={c.no} value={c.no}>{c.parties} · {c.number || c.no}</option>)}
+          </select>
+          {matter && <button className="lx-btn sm" onClick={saveToMatter}>{recId ? "Update in matter" : "Save to matter"}</button>}
+          {saveMsg && <span className="lx-badge green">{saveMsg}</span>}
+          <button className="lx-btn ghost sm" onClick={reset}><RotateCcw size={14} /> New search</button>
+        </div>
       </div>
 
+      {caseNo && <div style={{ marginBottom: 12 }}><ConnectedTools caseNo={caseNo} compact /></div>}
       <nav className="ts-steps" aria-label="Title search steps">
         {STEPS.map((s, i) => {
           const Icon = s.icon;
@@ -442,8 +485,8 @@ export default function TitleSearchWorkspace() {
             onChange={(e) => { setDraft({ ...draft, [which]: e.target.value }); setEdited({ ...edited, [which]: true }); }} />
           <p className="lx-muted" style={{ fontSize: 12.5, marginTop: 8 }}>
             Drafted from the built-in Lexifyi format. Edit freely — once edited, the draft stops updating from the steps until you press Regenerate.
-            {tpl.length ? <> Your Template Bank also has: {tpl.map((t, i) => <span key={t.template_id}>{i ? ", " : " "}<Link href={`/library/templates/${encodeURIComponent(t.template_id)}`}>{t.name}</Link></span>)}.</>
-              : <> Browse <Link href="/library/templates?q=title&lang=all">Template Bank</Link> for other formats.</>}
+            {tpl.length ? <> Your Template Bank also has: {tpl.map((t, i) => <span key={t.template_id}>{i ? ", " : " "}<Link href={`/legal-drafts/template/${encodeURIComponent(t.template_id)}`}>{t.name}</Link></span>)}.</>
+              : <> Browse <Link href="/legal-drafts?q=title">Template Bank</Link> for other formats.</>}
           </p>
         </section>
       )}

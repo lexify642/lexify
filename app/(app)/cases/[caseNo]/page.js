@@ -8,6 +8,7 @@ import CaseModal from "@/components/cases/CaseModal";
 import EditCaseModal from "@/components/cases/EditCaseModal";
 import CaseOverview from "@/components/cases/CaseOverview";
 import { useCaseActions } from "@/components/cases/useCaseActions";
+import ConnectedTools from "@/components/cases/ConnectedTools";
 
 function CaseDetailsContent() {
   const { caseNo } = useParams();
@@ -34,12 +35,13 @@ function CaseDetailsContent() {
       <div className="page">
         <div className="heading-row">
           <div>
-            <p className="eyebrow">CASE DETAILS</p>
+            <p className="eyebrow">MATTER BRIEFCASE</p>
             <h1 className="page-title">{current?.parties ?? "Case not found"}</h1>
             <p className="page-subtitle">{current ? `${current.number} · ${current.filing}` : ""}</p>
           </div>
         </div>
 
+        {current && <section className="card mb-tools"><ConnectedTools caseNo={current.no} /></section>}
         {current ? (
           <section className="card">
             <CaseOverview

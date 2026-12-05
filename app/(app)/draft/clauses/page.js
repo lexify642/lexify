@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-// Replaced by the connected Research Library.
+// Removed — moved to Clause Bank.
 export default function Page() {
   redirect("/library/clauses");
 }

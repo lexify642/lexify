@@ -6,8 +6,8 @@ import { hrefFor, KIND_LABEL } from "@/lib/library/links";
 export const metadata = { title: "Search · LEXIFYI" };
 const ORDER = ["section", "act", "offence", "judgment", "term", "maxim", "concept", "template"];
 const MORE = {
-  section: (q) => `/library/acts?q=${encodeURIComponent(q)}`, judgment: (q) => `/library/judgments?q=${encodeURIComponent(q)}`,
-  term: (q) => `/library/dictionary?q=${encodeURIComponent(q)}`, template: (q) => `/library/templates?q=${encodeURIComponent(q)}`,
+  section: (q) => `/library/acts?q=${encodeURIComponent(q)}`, judgment: (q) => `/library/search?q=${encodeURIComponent(q)}`,
+  term: (q) => `/library/dictionary?q=${encodeURIComponent(q)}`, template: (q) => `/legal-drafts?q=${encodeURIComponent(q)}`,
   offence: (q) => `/library/offences?q=${encodeURIComponent(q)}`, act: (q) => `/library/acts?q=${encodeURIComponent(q)}`,
 };
 

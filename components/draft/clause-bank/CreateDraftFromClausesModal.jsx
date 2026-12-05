@@ -55,7 +55,7 @@ export default function CreateDraftFromClausesModal({ clauses, onClose }) {
     setCreated(true);
     setTimeout(() => {
       onClose();
-      window.location.href = "/draft";
+      window.location.href = "/drafting?mode=word";
     }, 900);
   }
 

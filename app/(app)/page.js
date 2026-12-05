@@ -17,6 +17,7 @@ import { useCurrentUser } from "@/components/auth/AuthProvider";
 import { displayDate } from "@/components/cases/utils";
 import { computeDashboard, searchWorkspace, localISODate } from "@/components/dashboard/dashboardData";
 import { daysAgo } from "@/components/intelligence/shared";
+import FeatureCards from "@/components/dashboard/FeatureCards";
 
 // Read the clock on the client only (the server may sit in another time
 // zone), and roll over at local midnight so "today" never goes stale.
@@ -191,6 +192,8 @@ export default function DashboardPage() {
             </button>
           </div>
         </header>
+
+        <FeatureCards isAdmin={currentUser.role === "admin"} />
 
         <section className="dash-tiles" aria-label="Today at a glance">
           {tiles.map((t) => (

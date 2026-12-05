@@ -5,19 +5,8 @@ import Link from "next/link";
 import AppShell from "@/components/layout/AppShell";
 import Topbar from "@/components/layout/Topbar";
 import { fetchJson } from "@/lib/fetchJson";
+import DatabaseCards from "@/components/admin/DatabaseCards";
 
-// Config areas the audit surfaced (data/calculatorReference.js, Matter
-// Types implied by editCaseFieldsConfig.js's CASE_CATEGORY_OPTIONS, Tags
-// from caseDetails.tags, etc.) but that aren't wired to real tables yet —
-// left visible so nothing disappears from the admin UI, just marked as not
-// built yet rather than pretending they work.
-const COMING_SOON_CARDS = [
-  { label: "Workflows", meta: "Automations and stages" },
-  { label: "Tags", meta: "Labels for matters" },
-  { label: "Smart Fields", meta: "Custom data fields" },
-  { label: "Billing", meta: "Plans and invoices" },
-  { label: "Matter Types", meta: "Configure matter templates" },
-];
 
 export default function AdminPage() {
   const [stats, setStats] = useState(null);
@@ -36,7 +25,7 @@ export default function AdminPage() {
         <div className="heading-row">
           <div>
             <h1 className="page-title">Admin Panel</h1>
-            <p className="page-subtitle">Manage your firm workspace, users and workflow configurations.</p>
+            <p className="page-subtitle">Manage users, and add, edit or delete the data behind every feature — by Excel upload or by cards.</p>
           </div>
           <Link href="/admin/users" className="btn">
             + Invite User
@@ -80,14 +69,10 @@ export default function AdminPage() {
             <strong>Partnership Deed</strong>
             <span>Clause options, presets &amp; boilerplate</span>
           </Link>
-          {COMING_SOON_CARDS.map((card) => (
-            <div className="card admin-card admin-card-disabled" key={card.label}>
-              <div className="card-symbol">◔</div>
-              <strong>{card.label}</strong>
-              <span>{card.meta} — coming soon</span>
-            </div>
-          ))}
+
         </section>
+
+        <section className="card"><DatabaseCards /></section>
 
         <section className="card">
           <div className="section-head">

@@ -43,7 +43,7 @@ export default function ReviewDashboard() {
 
   function openDraft(draftId) {
     setActiveDraftId(draftId);
-    router.push("/draft");
+    router.push("/drafting?mode=word");
   }
 
   return (
@@ -54,7 +54,7 @@ export default function ReviewDashboard() {
           <p className="page-subtitle">Every draft sent for review, tracked by status.</p>
         </div>
         <div className="header-actions">
-          <button type="button" className="btn btn-outline" onClick={() => router.push("/draft")}>
+          <button type="button" className="btn btn-outline" onClick={() => router.push("/drafting?mode=word")}>
             ← Back to Draft Editor
           </button>
         </div>

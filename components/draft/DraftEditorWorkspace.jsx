@@ -16,7 +16,7 @@ const SAVE_LABELS = { saved: "Saved", saving: "Saving…", unsaved: "Unsaved cha
 // switch draft) above the ribbon + paged document (DraftEditor). Save,
 // export, import and print live in the ribbon's File tab and shortcuts;
 // their handlers are here because they act on the whole draft.
-export default function DraftEditorWorkspace() {
+export default function DraftEditorWorkspace({ titlebarExtra, onEmptyCreate }) {
   const { drafts, activeDraftId, setActiveDraftId, addDraft, loading, getLiveEditor, saveVersion, getActiveVersion, updateDraftMeta } = useDrafts();
   const currentUser = useCurrentUser();
   const [saveState, setSaveState] = useState("saved");
@@ -142,7 +142,7 @@ export default function DraftEditorWorkspace() {
         </div>
         {!loading && (
           <div className="card">
-            <p className="empty-inline">Start a blank draft here, or build one from a template, clause collection, or the Partnership Deed generator in the Drafting Library.</p>
+            <p className="empty-inline">Start a blank draft here, open a template from the Template Bank, or build one in Guided mode and press “Open in Word editor”.</p>
           </div>
         )}
       </div>
@@ -171,6 +171,7 @@ export default function DraftEditorWorkspace() {
           {SAVE_LABELS[saveState]}
         </span>
         {notice && <span className="word-titlebar-notice">{notice}</span>}
+        {titlebarExtra ? titlebarExtra(activeDraft) : null}
         <span className="word-titlebar-spacer" />
         <label className="word-draft-switcher">
           <span className="sr-only">Switch draft</span>

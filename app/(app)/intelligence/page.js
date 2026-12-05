@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import AppShell from "@/components/layout/AppShell";
 import Topbar from "@/components/layout/Topbar";
 import IntelligenceWorkspace from "@/components/case-intel/IntelligenceWorkspace";
@@ -8,7 +9,9 @@ export default function IntelligencePage() {
   return (
     <AppShell>
       <Topbar />
-      <IntelligenceWorkspace />
+      <Suspense fallback={<div className="page">Loading…</div>}>
+        <IntelligenceWorkspace />
+      </Suspense>
     </AppShell>
   );
 }

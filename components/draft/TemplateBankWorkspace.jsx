@@ -18,7 +18,7 @@ export default function TemplateBankWorkspace() {
 
   function createBlankDraft() {
     addDraft({ title: "Untitled Draft", type: "Draft" });
-    router.push("/draft");
+    router.push("/drafting?mode=word");
   }
 
   return (
