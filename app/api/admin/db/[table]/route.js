@@ -29,7 +29,7 @@ export async function GET(request, { params }) {
   if (g.res) return g.res;
   const { table, sb } = g;
   const sp = new URL(request.url).searchParams;
-  const per = Math.min(sp.get("all") ? 5000 : 200, Math.max(1, Number(sp.get("per")) || 50));
+  const per = Math.min(sp.get("all") ? 5000 : 1000, Math.max(1, Number(sp.get("per")) || 50));
   const page = Math.max(1, Number(sp.get("page")) || 1);
   const filtered = sp.get("q") || sp.get("val");
   let query = sb.from(table.name).select("*", { count: filtered || table.approxRows < 50000 ? "exact" : "estimated" });
@@ -45,6 +45,10 @@ export async function GET(request, { params }) {
     if (op === "eq") query = query.eq(col, val);
     else if (op === "empty") query = query.is(col, null);
     else query = query.ilike(col, `%${safe(val)}%`);
+  }
+  // Extra equality filters for child lists: f.<column>=<value>
+  for (const [k, v] of sp.entries()) {
+    if (k.startsWith("f.") && table.columns.some((c) => c.name === k.slice(2))) query = query.eq(k.slice(2), v);
   }
   const sort = sp.get("sort");
   if (sort && table.columns.some((c) => c.name === sort)) query = query.order(sort, { ascending: sp.get("dir") !== "desc", nullsFirst: false });

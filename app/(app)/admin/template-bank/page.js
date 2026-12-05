@@ -1,14 +1,5 @@
-import AppShell from "@/components/layout/AppShell";
-import Topbar from "@/components/layout/Topbar";
-import TemplateWordUpload from "@/components/admin/TemplateWordUpload";
+import { redirect } from "next/navigation";
 
-export const metadata = { title: "Admin · Upload Word templates · LEXIFYI" };
-
-export default function AdminTemplateUploadPage() {
-  return (
-    <AppShell>
-      <Topbar />
-      <TemplateWordUpload />
-    </AppShell>
-  );
+export default function Page() {
+  redirect("/admin/templates");
 }

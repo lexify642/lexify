@@ -39,7 +39,7 @@ function RowForm({ table, row, onClose, onSaved }) {
   const [vals, setVals] = useState(() => (row ? { ...row } : {}));
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
-  const cols = table.columns.filter((c) => !(isNew && c.default && /gen_random_uuid|now\(\)|nextval/.test(c.default)));
+  const cols = table.columns.filter((c) => !(isNew && c.default && /gen_random_uuid|now\(\)|nextval|identity/.test(c.default)));
   async function save() {
     setBusy(true); setErr("");
     try {
@@ -291,12 +291,12 @@ export default function DataManager({ name, initialQ = "" }) {
     <div className="page dm">
       <div className="heading-row">
         <div>
-          <p className="eyebrow"><Link href="/admin" className="dm-back"><ArrowLeft size={13} /> Admin Panel · Database</Link></p>
+          <p className="eyebrow"><Link href="/admin/data" className="dm-back"><ArrowLeft size={13} /> All tables</Link></p>
           <h1 className="page-title lx-mono">{name}</h1>
           <p className="page-subtitle">{total != null ? `${total.toLocaleString("en-IN")} rows` : "…"} · {table.columns.length} columns · key: {table.pk.join(", ") || "none"}</p>
         </div>
         <div className="dm-actions">
-          {/^(lx_templates|lx_clauses|legal_draft_categories|legal_draft_subtypes)$/.test(name) && <Link className="lx-btn" href="/admin/template-bank"><FileSpreadsheet size={14} /> Upload Word templates</Link>}
+          {/^(lx_templates|lx_clauses|legal_draft_categories|legal_draft_subtypes)$/.test(name) && <Link className="lx-btn" href="/admin/templates"><FileSpreadsheet size={14} /> Upload Word templates</Link>}
           <button className="lx-btn" onClick={() => setForm({ new: true })}><Plus size={14} /> Add row</button>
           <button className="lx-btn ghost" onClick={() => setImporting(true)}><Upload size={14} /> Upload Excel</button>
           <button className="lx-btn ghost" onClick={() => exportXlsx(false)} disabled={exporting}>{exporting ? <Loader2 size={14} className="lx-spin" /> : <Download size={14} />} Download Excel</button>

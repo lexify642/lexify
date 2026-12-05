@@ -29,13 +29,33 @@ async function readDocx(file) {
   return blocks.map((b) => ({ ...b, text: b.text.replace(/\s+\n/g, "\n").replace(/[  ]+/g, " ").trim() })).filter((b) => b.text);
 }
 
+// Which Template Bank card a file belongs to: a known document type named in the file name or folder,
+// else the folder name, else the first words of the file name ("Affidavit for name change.docx" → Affidavit).
+export function guessType(file, types, fallback) {
+  const path = (file.webkitRelativePath || file.name).toLowerCase();
+  const name = file.name.toLowerCase().replace(/\.docx$/, "");
+  let best = null;
+  for (const t of types) {
+    const words = t.split("/")[0].toLowerCase().replace(/\(.*?\)/g, "").split(/[^a-z\u0900-\u0aff]+/).filter((w) => w.length > 3 && !["deed", "agreement", "general", "application"].includes(w));
+    const main = t.split("/")[0].trim().toLowerCase();
+    const hit = name.includes(main) ? 3 : words.length && words.every((w) => path.includes(w)) ? 2 : 0;
+    if (hit && (!best || hit > best.hit || (hit === best.hit && t.length > best.t.length))) best = { t, hit };
+  }
+  if (best) return best.t;
+  const parts = (file.webkitRelativePath || "").split("/");
+  if (parts.length > 2) return parts[parts.length - 2].replace(/[_-]+/g, " ").trim();
+  if (fallback) return fallback;
+  const w = file.name.replace(/\.docx$/i, "").replace(/[_-]+/g, " ").split(/\s+/).filter(Boolean);
+  return w.slice(0, w[0] && w[0].length < 4 ? 2 : 1).join(" ").replace(/^./, (c) => c.toUpperCase()) || "Other";
+}
+
 function guessName(file, blocks) {
   const h = blocks.find((b) => b.kind === "heading" && b.text.length < 120) || (blocks[0] && blocks[0].text.length < 120 ? blocks[0] : null);
   return h ? h.text.replace(/\s+/g, " ") : file.name.replace(/\.docx$/i, "").replace(/[_-]+/g, " ");
 }
 
-export default function TemplateWordUpload() {
-  const [defaults, setDefaults] = useState({ language: "English", docType: "", lawArea: "", category: "" });
+export default function TemplateWordUpload({ embedded, initialLanguage, onUploaded }) {
+  const [defaults, setDefaults] = useState({ language: initialLanguage || "English", docType: "", lawArea: "", category: "" });
   const [types, setTypes] = useState([]);
   const [items, setItems] = useState([]);
   const [busy, setBusy] = useState(false);
@@ -53,7 +73,7 @@ export default function TemplateWordUpload() {
     const skipped = [...list].length - files.length;
     for (const file of files) {
       const id = uid();
-      setItems((x) => [...x, { id, file, status: "reading", blocks: [], name: file.name, ...defaults }]);
+      setItems((x) => [...x, { id, file, status: "reading", blocks: [], name: file.name, ...defaults, docType: guessType(file, types, defaults.docType) }]);
       try {
         const blocks = await readDocx(file);
         setItems((x) => x.map((it) => (it.id === id ? { ...it, blocks, name: guessName(file, blocks), status: blocks.length ? "ready" : "error", error: blocks.length ? "" : "No text found in this file." } : it)));
@@ -90,19 +110,20 @@ export default function TemplateWordUpload() {
     }
     setBusy(false);
     loadRecent();
+    onUploaded?.();
   }
 
   const ready = items.filter((i) => i.status === "ready").length;
 
   return (
-    <div className="page tw">
-      <div className="heading-row">
+    <div className={embedded ? "tw" : "page tw"}>
+      {!embedded && <div className="heading-row">
         <div>
           <p className="eyebrow"><Link href="/admin" className="dm-back"><ArrowLeft size={13} /> Admin Panel</Link></p>
           <h1 className="page-title">Upload templates in Word</h1>
           <p className="page-subtitle">Drop .docx files. Each one becomes a Template Bank template (status “Under Review”), its paragraphs go into the Clause Bank, and the original Word file is kept so “Edit template” opens it with its formatting.</p>
         </div>
-      </div>
+      </div>}
 
       <section className="card tw-defaults">
         <div className="tw-lab">Apply to new files</div>
@@ -116,8 +137,12 @@ export default function TemplateWordUpload() {
       <label className="dm-drop tw-drop" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); addFiles(e.dataTransfer.files); }}>
         <input type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
         <FileUp size={26} />
-        <b>Drop Word files here or click to choose</b>
-        <span>.docx only · many files at once · up to 15 MB each</span>
+        <b>Drop Word files here or click to choose files</b>
+        <span>.docx only · many files at once · each file goes to the card named in its file name (e.g. “Affidavit for …” → Affidavit)</span>
+      </label>
+      <label className="ad-btn ghost" style={{ alignSelf: "flex-start", cursor: "pointer" }}>
+        <input type="file" hidden webkitdirectory="" directory="" multiple onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
+        <FileUp size={15} /> Upload a whole folder of Word files
       </label>
 
       {items.length > 0 && (
@@ -150,7 +175,7 @@ export default function TemplateWordUpload() {
                       <>
                         <span className="lx-badge green"><Check size={12} /> {it.result.template_id}</span>
                         <Link className="lx-btn ghost sm" href={`/legal-drafts/template/${encodeURIComponent(it.result.template_id)}`}><Eye size={13} /> View</Link>
-                        <Link className="lx-btn sm" href={`/drafting?mode=word&template=${encodeURIComponent(it.result.template_id)}`}><PenLine size={13} /> Edit</Link>
+                        <Link className="lx-btn sm" href={`/admin/templates/${encodeURIComponent(it.result.template_id)}`}><PenLine size={13} /> Edit</Link>
                       </>
                     ) : (
                       <>
@@ -176,7 +201,7 @@ export default function TemplateWordUpload() {
         </>
       )}
 
-      <section className="card" style={{ marginTop: 22 }}>
+      {!embedded && <section className="card" style={{ marginTop: 22 }}>
         <div className="tw-lab" style={{ marginBottom: 10 }}>Recently uploaded Word templates</div>
         {!recent.length ? <p className="lx-muted">None yet.</p> : (
           <div className="tb-list">
@@ -190,7 +215,7 @@ export default function TemplateWordUpload() {
             ))}
           </div>
         )}
-      </section>
+      </section>}
     </div>
   );
 }

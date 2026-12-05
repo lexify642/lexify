@@ -1,280 +1,112 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import AppShell from "@/components/layout/AppShell";
-import Topbar from "@/components/layout/Topbar";
+import { Check, X, Search, UserPlus, Loader2, ShieldCheck } from "lucide-react";
 import { fetchJson } from "@/lib/fetchJson";
 import { useCurrentUser } from "@/components/auth/AuthProvider";
 import { ROLE_OPTIONS, ROLE_LABELS } from "@/lib/roles";
 
-const ROLE_BADGE_TONE = {
-  admin: "blue",
-  senior_advocate: "green",
-  junior_advocate: "orange",
-  clerk: "grey",
-  staff: "grey",
-};
-const PAGE_SIZE = 20;
+const TABS = [["pending", "Waiting for approval"], ["active", "Active"], ["inactive", "Not active / rejected"], ["all", "All"]];
 
-function InviteUserModal({ onClose, onInvited }) {
-  const [form, setForm] = useState({ email: "", fullName: "", role: "staff" });
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-
-  async function handleSubmit(event) {
-    event.preventDefault();
-    setSaving(true);
-    setError("");
-    try {
-      const { data: created } = await fetchJson("/api/admin/users", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
-      });
-      onInvited(created);
-      onClose();
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  return (
-    <div className="case-modal-backdrop show" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <form className="case-modal" onSubmit={handleSubmit}>
-        <div className="modal-head">
-          <div>
-            <p className="eyebrow">ADMIN</p>
-            <h2>Invite user</h2>
-          </div>
-          <button type="button" className="modal-close" onClick={onClose}>
-            ×
-          </button>
-        </div>
-        <div className="modal-body">
-          <div className="form-grid">
-            <label className="form-field full">
-              Full name
-              <input
-                required
-                value={form.fullName}
-                onChange={(e) => setForm((f) => ({ ...f, fullName: e.target.value }))}
-              />
-            </label>
-            <label className="form-field full">
-              Email address
-              <input
-                type="email"
-                required
-                value={form.email}
-                onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-              />
-            </label>
-            <label className="form-field full">
-              Role
-              <select value={form.role} onChange={(e) => setForm((f) => ({ ...f, role: e.target.value }))}>
-                {ROLE_OPTIONS.map((role) => (
-                  <option key={role} value={role}>
-                    {ROLE_LABELS[role]}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-          {error && <div className="otp-error">{error}</div>}
-          <p className="hint">
-            They&apos;ll sign in the same way everyone else does — enter this email at /login and verify the 6-digit
-            code sent to it. No password is set here.
-          </p>
-        </div>
-        <div className="modal-foot">
-          <button type="button" className="btn btn-outline" onClick={onClose}>
-            Cancel
-          </button>
-          <button className="btn" type="submit" disabled={saving}>
-            {saving ? "Inviting…" : "Send invite"}
-          </button>
-        </div>
-      </form>
-    </div>
-  );
-}
-
+// Login approvals and roles. New emails that try to sign in arrive here as "Waiting for approval";
+// the Admin role is what gives access to this admin panel.
 export default function AdminUsersPage() {
-  const currentUser = useCurrentUser();
-  const [users, setUsers] = useState([]);
-  const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
-  const [search, setSearch] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [inviteOpen, setInviteOpen] = useState(false);
-  const [busyId, setBusyId] = useState(null);
+  const me = useCurrentUser();
+  const [users, setUsers] = useState(null);
+  const [tab, setTab] = useState("pending");
+  const [q, setQ] = useState("");
+  const [err, setErr] = useState("");
+  const [roleFor, setRoleFor] = useState({});
+  const [invite, setInvite] = useState(null);
 
-  const load = useCallback(() => {
-    const params = new URLSearchParams({ page: String(page), pageSize: String(PAGE_SIZE) });
-    if (search.trim()) params.set("q", search.trim());
-    fetchJson(`/api/admin/users?${params.toString()}`)
-      .then(({ data, pagination }) => {
-        setUsers(data);
-        setTotal(pagination?.total ?? 0);
-        setError("");
-      })
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false));
-  }, [page, search]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  async function updateUser(id, updates) {
-    setBusyId(id);
+  const load = useCallback(async () => {
     try {
-      const { data: updated } = await fetchJson(`/api/admin/users/${id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(updates),
-      });
-      setUsers((prev) => prev.map((u) => (u.id === id ? updated : u)));
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setBusyId(null);
-    }
+      const { data } = await fetchJson(`/api/admin/users?page=1&pageSize=100${q ? `&q=${encodeURIComponent(q)}` : ""}`);
+      setUsers(data);
+    } catch (e) { setErr(e.message); setUsers([]); }
+  }, [q]);
+  useEffect(() => { const t = setTimeout(load, 250); return () => clearTimeout(t); }, [load]);
+
+  async function patch(u, body) {
+    setErr("");
+    try {
+      await fetchJson(`/api/admin/users/${u.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      load();
+    } catch (e) { setErr(e.message); }
+  }
+  async function sendInvite(e) {
+    e.preventDefault();
+    try {
+      await fetchJson("/api/admin/users", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(invite) });
+      setInvite(null); load();
+    } catch (x) { setErr(x.message); }
   }
 
-  function handleRoleChange(user, role) {
-    if (role === user.role) return;
-    updateUser(user.id, { role });
-  }
-
-  function handleToggleActive(user) {
-    const next = !user.is_active;
-    if (!next && !window.confirm(`Deactivate ${user.full_name || user.email}? They will no longer be able to sign in.`)) return;
-    updateUser(user.id, { isActive: next });
-  }
-
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const list = (users || []).filter((u) => {
+    const st = u.approval_status || "approved";
+    if (tab === "pending") return st === "pending";
+    if (tab === "active") return u.is_active;
+    if (tab === "inactive") return !u.is_active && st !== "pending";
+    return true;
+  });
+  const pending = (users || []).filter((u) => u.approval_status === "pending").length;
 
   return (
-    <AppShell>
-      <Topbar />
-      <div className="page">
-        <div className="heading-row">
-          <div>
-            <h1 className="page-title">Users &amp; Roles</h1>
-            <p className="page-subtitle">Every account that can sign in to LEXIFYI, and what they&apos;re allowed to do.</p>
-          </div>
-          <button className="btn" type="button" onClick={() => setInviteOpen(true)}>
-            + Invite User
-          </button>
-        </div>
-
-        <div className="filter-row">
-          <div className="search">
-            <span>⌕</span>
-            <input
-              placeholder="Search by name or email…"
-              value={search}
-              onChange={(e) => {
-                setPage(1);
-                setSearch(e.target.value);
-              }}
-            />
-          </div>
-        </div>
-
-        {error && <div className="otp-error">{error}</div>}
-
-        <section className="card">
-          <div className="table-wrap">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Email</th>
-                  <th>Role</th>
-                  <th>Status</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {loading ? (
-                  <tr>
-                    <td colSpan={5}>Loading…</td>
-                  </tr>
-                ) : users.length ? (
-                  users.map((user) => (
-                    <tr key={user.id}>
-                      <td>
-                        <strong>{user.full_name || "—"}</strong>
-                        {user.id === currentUser.id && <small> (you)</small>}
-                      </td>
-                      <td>{user.email}</td>
-                      <td>
-                        <select
-                          value={user.role}
-                          disabled={busyId === user.id || user.id === currentUser.id}
-                          onChange={(e) => handleRoleChange(user, e.target.value)}
-                        >
-                          {ROLE_OPTIONS.map((role) => (
-                            <option key={role} value={role}>
-                              {ROLE_LABELS[role]}
-                            </option>
-                          ))}
-                        </select>
-                      </td>
-                      <td>
-                        <span className={`badge ${user.is_active ? "green" : "red"}`}>{user.is_active ? "Active" : "Deactivated"}</span>
-                      </td>
-                      <td>
-                        <button
-                          type="button"
-                          className="link"
-                          disabled={busyId === user.id || user.id === currentUser.id}
-                          onClick={() => handleToggleActive(user)}
-                        >
-                          {user.is_active ? "Deactivate" : "Reactivate"}
-                        </button>
-                      </td>
-                    </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td colSpan={5}>No users found.</td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-
-          {totalPages > 1 && (
-            <div className="pagination">
-              <button className="pagination-btn" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
-                ← Prev
-              </button>
-              <span className="pagination-ellipsis">
-                Page {page} of {totalPages}
-              </span>
-              <button className="pagination-btn" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>
-                Next →
-              </button>
-            </div>
-          )}
-        </section>
+    <div className="ad-page">
+      <div className="ad-head">
+        <div><h1>Users &amp; Approvals</h1><p>Approve who can sign in, and choose each person&apos;s role. Only <b>Admin</b> can open this admin panel.</p></div>
+        <div className="ad-head-acts"><button className="ad-btn" onClick={() => setInvite({ email: "", fullName: "", role: "staff" })}><UserPlus size={16} /> Add user</button></div>
       </div>
-
-      {inviteOpen && (
-        <InviteUserModal
-          onClose={() => setInviteOpen(false)}
-          onInvited={() => {
-            setPage(1);
-            load();
-          }}
-        />
+      <div className="ad-tabs">
+        {TABS.map(([k, l]) => <button key={k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{l}{k === "pending" && pending > 0 && <span className="ad-pill">{pending}</span>}</button>)}
+      </div>
+      <div className="ad-search"><Search size={17} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name or email…" /></div>
+      {err && <div className="ad-alert">{err}</div>}
+      {users === null ? <p className="ad-muted"><Loader2 size={15} className="lx-spin" /> Loading…</p> : !list.length ? <p className="ad-muted">{tab === "pending" ? "No one is waiting for approval." : "No users here."}</p> : (
+        <div className="ad-list">
+          {list.map((u) => {
+            const st = u.approval_status || "approved";
+            const role = roleFor[u.id] || u.role;
+            const self = u.id === me.id;
+            return (
+              <div key={u.id} className="ad-item">
+                <span className="ad-thumb">{(u.full_name || u.email).split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase()}</span>
+                <div className="ad-item-main">
+                  <div className="ad-item-title">{u.full_name || "—"} {u.role === "admin" && <ShieldCheck size={15} className="ad-gold" />}</div>
+                  <div className="ad-item-sub"><span>{u.email}</span><span>{st === "pending" ? `Requested ${u.requested_at ? new Date(u.requested_at).toLocaleString("en-IN") : ""}` : `Since ${new Date(u.created_at).toLocaleDateString("en-IN")}`}</span></div>
+                </div>
+                <select className="ad-select" value={role} disabled={self} onChange={(e) => (st === "pending" ? setRoleFor({ ...roleFor, [u.id]: e.target.value }) : patch(u, { role: e.target.value }))}>
+                  {ROLE_OPTIONS.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}{r === "admin" ? " (admin panel)" : ""}</option>)}
+                </select>
+                {st === "pending" ? (
+                  <>
+                    <button className="ad-btn ghost danger" onClick={() => patch(u, { approvalStatus: "rejected" })}><X size={15} /> Reject</button>
+                    <button className="ad-btn" onClick={() => patch(u, { approvalStatus: "approved", role })}><Check size={15} /> Approve</button>
+                  </>
+                ) : (
+                  <label className="ad-switch" title={self ? "You cannot deactivate yourself" : ""}>
+                    <input type="checkbox" checked={!!u.is_active} disabled={self} onChange={(e) => patch(u, e.target.checked ? { approvalStatus: "approved", isActive: true } : { isActive: false })} />
+                    <span />{u.is_active ? "Can sign in" : "Blocked"}
+                  </label>
+                )}
+              </div>
+            );
+          })}
+        </div>
       )}
-    </AppShell>
+      {invite && (
+        <div className="dm-modal-back" onClick={() => setInvite(null)} role="presentation">
+          <form className="dm-modal" onClick={(e) => e.stopPropagation()} onSubmit={sendInvite} style={{ maxWidth: 520 }}>
+            <header><h3>Add a user</h3><button type="button" className="lx-btn ghost sm" onClick={() => setInvite(null)}><X size={14} /></button></header>
+            <div className="dm-form" style={{ gridTemplateColumns: "1fr" }}>
+              <label className="dm-field"><span>Full name</span><input className="lx-input" required value={invite.fullName} onChange={(e) => setInvite({ ...invite, fullName: e.target.value })} /></label>
+              <label className="dm-field"><span>Email</span><input className="lx-input" type="email" required value={invite.email} onChange={(e) => setInvite({ ...invite, email: e.target.value })} /></label>
+              <label className="dm-field"><span>Role</span><select className="lx-select" value={invite.role} onChange={(e) => setInvite({ ...invite, role: e.target.value })}>{ROLE_OPTIONS.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}</select></label>
+            </div>
+            <footer><button className="lx-btn">Add user</button></footer>
+          </form>
+        </div>
+      )}
+    </div>
   );
 }

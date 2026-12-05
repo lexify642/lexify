@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Search, LogOut, LayoutDashboard, LayoutGrid, ChevronRight, X } from "lucide-react";
-import { FEATURE_GROUPS, ADMIN_ITEM, featureForPath } from "./navItems";
+import { FEATURE_GROUPS, featureForPath } from "./navItems";
 import { LOGO_URL } from "@/lib/brand";
 import { useCurrentUser, useSignOut } from "@/components/auth/AuthProvider";
 import { openCommandPalette } from "@/components/library/CommandPalette";
@@ -71,9 +71,6 @@ export default function Topbar({ leftSlot, children }) {
                   </div>
                 ))}
               </div>
-              {currentUser.role === "admin" && (
-                <Link href={ADMIN_ITEM.href} className="lx-apps-admin"><ADMIN_ITEM.icon size={15} /> Admin Panel</Link>
-              )}
             </div>
           )}
         </div>

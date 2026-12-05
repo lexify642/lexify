@@ -32,7 +32,8 @@ async function postJson(url, body) {
 function friendlyError(message) {
   const m = (message || "").toLowerCase();
   if (m.includes("not configured")) return message;
-  if (m.includes("administrator") || m.includes("deactivated")) return message;
+  if (m.startsWith("pending:") || m.startsWith("needs_name:")) return message.replace(/^\w+:\s*/, "");
+  if (m.includes("administrator") || m.includes("deactivated") || m.includes("not active")) return message;
   if (m.includes("rate limit") || m.includes("too many")) return "Too many attempts. Please wait.";
   if (m.includes("incorrect") || m.includes("expired") || m.includes("invalid")) {
     return "Incorrect or expired code. Try again or request a new one.";
@@ -49,6 +50,9 @@ export default function LoginWorkspace() {
   const [step, setStep] = useState("email");
   const [direction, setDirection] = useState("forward");
   const [email, setEmail] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [needName, setNeedName] = useState(false);
+  const [notice, setNotice] = useState("");
   const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -69,12 +73,16 @@ export default function LoginWorkspace() {
     setLoading(true);
     setError("");
     try {
-      await postJson("/api/auth/send-otp", { email });
+      setNotice("");
+      await postJson("/api/auth/send-otp", { email, fullName });
       setDirection("forward");
       setStep("otp");
       setCooldown(RESEND_COOLDOWN_SECONDS);
     } catch (err) {
-      setError(friendlyError(err.message));
+      const m = err.message || "";
+      if (m.startsWith("NEEDS_NAME:")) { setNeedName(true); setError(""); setNotice(friendlyError(m)); }
+      else if (m.startsWith("PENDING:")) { setNeedName(false); setError(""); setNotice(friendlyError(m)); }
+      else setError(friendlyError(m));
     } finally {
       setLoading(false);
     }
@@ -149,14 +157,21 @@ export default function LoginWorkspace() {
                     onChange={(event) => setEmail(event.target.value)}
                   />
                 </label>
+                {needName && (
+                  <label className="otp-field">
+                    Your full name
+                    <input className="otp-input" value={fullName} onChange={(event) => setFullName(event.target.value)} placeholder="As it should appear in the firm" />
+                  </label>
+                )}
+                {notice && <div className="otp-error" style={{ background: "rgba(59,91,219,.12)", borderColor: "rgba(92,124,250,.4)", color: "#c7d2fe" }}>{notice}</div>}
                 {error && <div className="otp-error">{error}</div>}
-                <button type="submit" className="otp-submit-btn" disabled={loading}>
+                <button type="submit" className="otp-submit-btn" disabled={loading || (needName && !fullName.trim())}>
                   {loading && <Loader2 size={16} strokeWidth={2.5} className="otp-spin" aria-hidden="true" />}
-                  {loading ? "Sending…" : "Send code"}
+                  {loading ? "Sending…" : needName ? "Request access" : "Send code"}
                 </button>
               </form>
 
-              <p className="otp-footnote">Don&apos;t have access yet? Ask your firm administrator to add you.</p>
+              <p className="otp-footnote">New here? Enter your email — your request goes to the administrator for approval.</p>
             </div>
           ) : (
             <div className="otp-step" key="otp" data-direction={direction}>

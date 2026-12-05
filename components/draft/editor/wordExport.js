@@ -127,7 +127,7 @@ function pxToTwip(px) {
   return Math.round(px * 15);
 }
 
-export async function exportDraftAsDocx(draft, version, { author } = {}) {
+export async function exportDraftAsDocx(draft, version, { author, returnBlob } = {}) {
   const docx = await import("docx");
   const { htmlToContent } = await import("docx/html");
   const { Document, Packer, Paragraph, TextRun, Header, Footer, AlignmentType, PageNumber, PageOrientation, LineNumberRestartFormat } = docx;
@@ -228,5 +228,6 @@ export async function exportDraftAsDocx(draft, version, { author } = {}) {
   });
 
   const blob = await Packer.toBlob(doc);
+  if (returnBlob) return blob;
   downloadBlob(blob, `${safeFileName(draft)}.docx`);
 }

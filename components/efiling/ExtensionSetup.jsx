@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import { Copy, KeyRound, Laptop, ShieldCheck } from "lucide-react";
+import { Copy, KeyRound, Laptop, ShieldCheck, Download } from "lucide-react";
 import { Card } from "@/components/library/ui";
 import { efilingApi, fmtDateTime } from "./api";
 
@@ -81,16 +81,18 @@ export default function ExtensionSetup() {
         </div>
         <Card title="1 · Install the Filing Assistant extension">
           <div className="ef-guide">
+            <a className="lx-btn" href="/downloads/lexifyi-filing-assistant.zip" download style={{ marginBottom: 12 }}>
+              <Download size={15} /> Download the extension (.zip)
+            </a>
             <ol>
+              <li>Right-click the downloaded <span className="lx-mono">lexifyi-filing-assistant.zip</span> and choose <b>Extract All</b>. Keep the extracted folder somewhere permanent (e.g. Documents) — Chrome loads it from there.</li>
               <li>
-                In Chrome open <span className="lx-mono">chrome://extensions</span> (Edge: <span className="lx-mono">edge://extensions</span>) and switch on{" "}
-                <b>Developer mode</b>.
+                In Chrome open <span className="lx-mono">chrome://extensions</span> (Edge: <span className="lx-mono">edge://extensions</span>) and switch on <b>Developer mode</b> (top right).
               </li>
               <li>
-                Click <b>Load unpacked</b> and choose the <span className="lx-mono">extension</span> folder inside the Lexifyi project. (Once it is
-                published as an unlisted Chrome Web Store item, firm members will install it from that link instead.)
+                Click <b>Load unpacked</b> and choose the extracted <span className="lx-mono">lexifyi-filing-assistant</span> folder (the one that contains <span className="lx-mono">manifest.json</span>).
               </li>
-              <li>Pin the Lexifyi icon to the toolbar. Clicking it opens the side panel.</li>
+              <li>Click the puzzle icon in the toolbar and pin <b>Lexifyi Filing Assistant</b>. Clicking it opens the side panel.</li>
             </ol>
           </div>
         </Card>

@@ -20,7 +20,7 @@ export async function GET(request) {
       if (error) throw error;
       return jsonOk((data || []).filter((r) => !/reference material/i.test(r.doc_type)));
     }
-    let query = sb.from("lx_templates").select("template_id,name,document_type,builder_document,law_area,category,clause_count,review_status", { count: "exact" })
+    let query = sb.from("lx_templates").select("template_id,name,document_type,builder_document,law_area,category,clause_count,review_status,file_path,extra", { count: "exact" })
       .is("duplicate_of", null).eq("language", lang);
     if (type) query = query.or(`builder_document.eq.${type.replace(/[,()]/g, " ")},and(builder_document.is.null,document_type.eq.${type.replace(/[,()]/g, " ")})`);
     if (q) query = query.ilike("name", `%${q}%`);

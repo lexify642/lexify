@@ -30,6 +30,10 @@ export async function PATCH(request, { params }) {
   if (parsed.data.role !== undefined) updates.role = parsed.data.role;
   if (parsed.data.isActive !== undefined) updates.is_active = parsed.data.isActive;
   if (parsed.data.fullName !== undefined) updates.full_name = parsed.data.fullName;
+  if (parsed.data.approvalStatus !== undefined) {
+    updates.approval_status = parsed.data.approvalStatus;
+    if (parsed.data.isActive === undefined) updates.is_active = parsed.data.approvalStatus === "approved";
+  }
 
   if (!Object.keys(updates).length) {
     return jsonError("No changes provided.", 400);
@@ -39,7 +43,7 @@ export async function PATCH(request, { params }) {
     const { data: updated, error } = await supabase.from("profiles").update(updates).eq("id", id).select("*").single();
     if (error) throw error;
 
-    const action =
+    const action = parsed.data.approvalStatus ? `access_${parsed.data.approvalStatus}` :
       parsed.data.role !== undefined ? "role_changed" : parsed.data.isActive !== undefined ? (parsed.data.isActive ? "activated" : "deactivated") : "updated";
 
     await supabase.from("audit_log").insert({
