@@ -78,3 +78,8 @@ language sql stable security definer set search_path = public, pg_catalog as $$
 $$;
 revoke all on function public.admin_table_info() from public, anon, authenticated;
 grant execute on function public.admin_table_info() to service_role;
+
+-- Word uploads to the Template Bank keep the original .docx (legal-drafts/template-bank/<id>.docx).
+alter table lx_templates add column if not exists file_path text;
+alter table lx_templates add column if not exists source text;
+alter table lx_templates add column if not exists created_at timestamptz default now();

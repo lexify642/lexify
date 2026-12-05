@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PenLine, ArrowLeft } from "lucide-react";
+import { PenLine, ArrowLeft, FileDown } from "lucide-react";
 import AppShell from "@/components/layout/AppShell";
 import Topbar from "@/components/layout/Topbar";
 import { db } from "@/lib/library/db";
@@ -25,6 +25,7 @@ export default async function TemplatePage({ params }) {
           </div>
           <div style={{ display: "flex", gap: 8 }}>
             <Link className="btn btn-outline" href={`/legal-drafts/type/${encodeURIComponent(t.docType)}?language=${String(t.language || "English").toLowerCase()}`}><ArrowLeft size={15} /> {t.docType}</Link>
+            {t.fileUrl && <a className="btn btn-outline" href={t.fileUrl}><FileDown size={15} /> Word file</a>}
             <Link className="btn" href={editHref(t.template_id)}><PenLine size={15} /> Edit template</Link>
           </div>
         </div>

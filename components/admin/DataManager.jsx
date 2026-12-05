@@ -189,13 +189,13 @@ function ExcelImport({ table, onClose, onDone }) {
   );
 }
 
-export default function DataManager({ name }) {
+export default function DataManager({ name, initialQ = "" }) {
   const [table, setTable] = useState(null);
   const [rows, setRows] = useState([]);
   const [total, setTotal] = useState(null);
   const [page, setPage] = useState(1);
   const [per, setPer] = useState(50);
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState(initialQ);
   const [col, setCol] = useState("");
   const [op, setOp] = useState("ilike");
   const [val, setVal] = useState("");
@@ -296,6 +296,7 @@ export default function DataManager({ name }) {
           <p className="page-subtitle">{total != null ? `${total.toLocaleString("en-IN")} rows` : "…"} · {table.columns.length} columns · key: {table.pk.join(", ") || "none"}</p>
         </div>
         <div className="dm-actions">
+          {/^(lx_templates|lx_clauses|legal_draft_categories|legal_draft_subtypes)$/.test(name) && <Link className="lx-btn" href="/admin/template-bank"><FileSpreadsheet size={14} /> Upload Word templates</Link>}
           <button className="lx-btn" onClick={() => setForm({ new: true })}><Plus size={14} /> Add row</button>
           <button className="lx-btn ghost" onClick={() => setImporting(true)}><Upload size={14} /> Upload Excel</button>
           <button className="lx-btn ghost" onClick={() => exportXlsx(false)} disabled={exporting}>{exporting ? <Loader2 size={14} className="lx-spin" /> : <Download size={14} />} Download Excel</button>

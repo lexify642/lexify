@@ -66,7 +66,16 @@ export default function DraftingStudio({ startId }) {
           });
           setClauseMap(map);
           setLang(String(t.language || "English").toLowerCase());
-          addDraft({ title: t.name, type: t.docType, linkedCaseNo: caseNo, blocks: blocks.length ? blocks : [{ html: "<p></p>" }], description: `From Template Bank ${t.template_id}` });
+          let contentJson = null;
+          if (t.fileUrl) {
+            // Uploaded as a Word file: open the original so its formatting is kept.
+            try {
+              const blob = await (await fetch(t.fileUrl)).blob();
+              const { docxToContent } = await import("@/components/draft/editor/docxImport");
+              contentJson = (await docxToContent(new File([blob], `${t.name}.docx`))).contentJson;
+            } catch { contentJson = null; }
+          }
+          addDraft({ title: t.name, type: t.docType, linkedCaseNo: caseNo, ...(contentJson ? { contentJson } : { blocks: blocks.length ? blocks : [{ html: "<p></p>" }] }), description: `From Template Bank ${t.template_id}` });
           setNotice(`Opened “${t.name}” from the Template Bank. Put the cursor in any paragraph to see alternative clauses.`);
           return;
         }

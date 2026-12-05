@@ -58,6 +58,11 @@ export default function AdminPage() {
             <span>Legal draft categories</span>
             <b className="metric">{stats ? stats.totalLegalDraftCategories : "…"}</b>
           </Link>
+          <Link className="card admin-card" href="/admin/template-bank">
+            <div className="card-symbol">◔</div>
+            <strong>Upload Word templates</strong>
+            <span>Add .docx templates to the Template Bank</span>
+          </Link>
           <Link className="card admin-card" href="/admin/clauses">
             <div className="card-symbol">◔</div>
             <strong>Clause Bank</strong>

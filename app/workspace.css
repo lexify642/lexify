@@ -199,3 +199,29 @@
 .dm-drop:hover { border-color:#c9a24a; background:#fffaf0; }
 .dm-drop b { color:var(--ink); }
 @media (max-width:700px) { .dm-form { grid-template-columns:1fr; } }
+
+/* ── Admin: Word template upload ───────────────────────────────────── */
+.tw-defaults { display:grid; grid-template-columns:auto repeat(4,minmax(0,1fr)); gap:12px; align-items:end; }
+.tw-defaults label { display:flex; flex-direction:column; gap:5px; font-size:12px; color:var(--muted); font-weight:500; }
+.tw-defaults .lx-input, .tw-defaults .lx-select { width:100%; }
+.tw-lab { font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted-soft); font-weight:600; align-self:center; }
+.tw-drop { margin:14px 0; }
+.tw-bar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:4px 0 10px; font-size:13.5px; }
+.tw-list { display:flex; flex-direction:column; gap:10px; }
+.tw-item { border:1px solid var(--line); border-radius:14px; background:#fff; padding:12px 14px; box-shadow:var(--shadow-card); }
+.tw-item.done { border-color:#a7f3d0; background:#f7fefb; }
+.tw-row { display:flex; gap:12px; align-items:flex-start; }
+.tw-ic { display:grid; place-items:center; width:38px; height:38px; border-radius:10px; background:#eef2ff; color:#2b579a; flex-shrink:0; }
+.tw-fields { flex:1; min-width:0; }
+.tw-name { width:100%; font-weight:600; }
+.tw-meta { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; align-items:center; }
+.tw-meta .lx-input { min-width:200px; flex:1; } .tw-meta .lx-select { width:130px; }
+.tw-fn { font-size:12px; }
+.tw-acts { display:flex; gap:6px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
+.tw-paras { margin:12px 0 0 50px; padding:0; list-style:none; display:flex; flex-direction:column; gap:6px; max-height:420px; overflow:auto; counter-reset:p; }
+.tw-paras li { display:flex; gap:6px; align-items:flex-start; counter-increment:p; }
+.tw-paras li::before { content:counter(p); font-size:11px; color:var(--muted-soft); width:22px; text-align:right; padding-top:8px; flex-shrink:0; font-family:var(--font-mono); }
+.tw-paras li.heading textarea { font-weight:600; }
+.tw-paras textarea { flex:1; border:1px solid var(--line); border-radius:8px; padding:6px 9px; font-size:13px; font-family:var(--font-serif); line-height:1.5; resize:vertical; }
+.tw-paras button { border:0; background:none; color:var(--muted); padding:6px; cursor:pointer; }
+@media (max-width:900px) { .tw-defaults { grid-template-columns:1fr 1fr; } .tw-paras { margin-left:0; } }
