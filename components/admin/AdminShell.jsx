@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, BookOpenText, ShieldAlert, BookA, Puzzle, FileStack, PenLine, Scale, Timer, Users, Database, ArrowLeft, LogOut } from "lucide-react";
+import { LayoutDashboard, Newspaper, BookOpenText, ShieldAlert, BookA, Puzzle, FileStack, PenLine, Scale, Timer, Users, Database, ArrowLeft, LogOut } from "lucide-react";
 import { LOGO_URL } from "@/lib/brand";
 import { useCurrentUser, useSignOut } from "@/components/auth/AuthProvider";
 
 const NAV = [
   { group: null, items: [{ href: "/admin", label: "Overview", icon: LayoutDashboard, exact: true }] },
   { group: "Content", items: [
+    { href: "/admin/c/blog", label: "Blog", icon: Newspaper },
     { href: "/admin/c/acts", label: "Bare Acts", icon: BookOpenText },
     { href: "/admin/c/elements", label: "Element Library", icon: ShieldAlert },
     { href: "/admin/c/dictionary", label: "Law Dictionary", icon: BookA },
