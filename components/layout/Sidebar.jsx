@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LogOut, X, ChevronDown, Briefcase, BookOpen, PenTool } from "lucide-react";
-import { FEATURE_GROUPS, ADMIN_ITEM, activeKeyForPath } from "./navItems";
+import { FEATURE_GROUPS, ADMIN_ITEM, DASHBOARD_ITEM, activeKeyForPath } from "./navItems";
 import { LOGO_URL } from "@/lib/brand";
 import { useCurrentUser, useSignOut } from "@/components/auth/AuthProvider";
 import { ROLE_LABELS } from "@/lib/roles";
@@ -29,16 +29,21 @@ function NavLink({ item, active }) {
 
 const GROUP_ICON = { practice: Briefcase, research: BookOpen, drafting: PenTool };
 
-// One dropdown per group: closed by default, opened by a click, and opened on its own
-// when the page you are on belongs to it.
-function Group({ group, items, active }) {
+const CLOSED_KEY = "lx-sidebar-closed";
+function readClosed() {
+  try { return JSON.parse(localStorage.getItem(CLOSED_KEY) || "[]"); } catch { return []; }
+}
+
+// One dropdown per group. Every group starts open so all features are visible; a click
+// folds it away, and the choice is remembered on this browser. The group holding the
+// page you are on always stays open.
+function Group({ group, items, active, closed, onToggle }) {
   const holdsActive = items.some((i) => i.key === active);
-  const [choice, setChoice] = useState(null);
-  const open = choice === null ? holdsActive : choice;
+  const open = holdsActive || !closed;
   const Icon = GROUP_ICON[group.key];
   return (
     <div className={`sb-group${open ? " open" : ""}`}>
-      <button type="button" className={`sb-group-btn${holdsActive ? " has-on" : ""}`} onClick={() => setChoice(!open)} aria-expanded={open}>
+      <button type="button" className={`sb-group-btn${holdsActive ? " has-on" : ""}`} onClick={() => !holdsActive && onToggle(group.key)} aria-expanded={open}>
         <span className="sb-ic"><Icon size={17} /></span>
         <span className="sb-tx">{group.label}</span>
         <ChevronDown size={16} className="sb-caret" />
@@ -61,6 +66,15 @@ export default function Sidebar() {
   const [openOn, setOpenOn] = useState(null);
   const open = openOn === pathname;
   const setOpen = (v) => setOpenOn(v ? pathname : null);
+  const [closedGroups, setClosedGroups] = useState([]);
+  useEffect(() => { setClosedGroups(readClosed()); }, []); // eslint-disable-line react-hooks/set-state-in-effect -- read the saved choice after mount
+  function toggleGroup(key) {
+    setClosedGroups((cur) => {
+      const next = cur.includes(key) ? cur.filter((k) => k !== key) : [...cur, key];
+      try { localStorage.setItem(CLOSED_KEY, JSON.stringify(next)); } catch { /* storage unavailable */ }
+      return next;
+    });
+  }
   const initials = (user?.name || "?").split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
   const handle = (user?.email || "").split("@")[0];
 
@@ -90,8 +104,9 @@ export default function Sidebar() {
         </Link>
 
         <nav className="sb-nav">
+          <NavLink item={DASHBOARD_ITEM} active={active === "dashboard"} />
           {FEATURE_GROUPS.map((g) => (
-            <Group key={g.key} group={g} active={active}
+            <Group key={g.key} group={g} active={active} closed={closedGroups.includes(g.key)} onToggle={toggleGroup}
               items={g.key === "practice" && user?.role === "admin" ? [...g.items, ADMIN_ITEM] : g.items} />
           ))}
         </nav>

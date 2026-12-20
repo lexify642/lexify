@@ -164,11 +164,14 @@ export default function DashboardPage() {
           <div className="d2-search">
             <input
               type="search"
-              placeholder="Search cases, parties, clients, tasks…"
-              aria-label="Search cases, parties, clients and tasks"
+              placeholder="Search cases, clients, tasks, Acts and sections…"
+              aria-label="Search cases, clients, tasks, Acts and sections"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={(e) => e.key === "Escape" && setQuery("")}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") setQuery("");
+                if (e.key === "Enter" && query.trim().length >= 2 && !results.length) window.location.href = `/library/search?q=${encodeURIComponent(query.trim())}`;
+              }}
             />
             <Search size={20} aria-hidden="true" />
             {query.trim().length >= 2 && (
@@ -181,8 +184,12 @@ export default function DashboardPage() {
                     </Link>
                   ))
                 ) : (
-                  <p className="d2-empty">No matches for “{query.trim()}”.</p>
+                  <p className="d2-empty">No cases or tasks match “{query.trim()}”.</p>
                 )}
+                <Link href={`/library/search?q=${encodeURIComponent(query.trim())}`} className="d2-hit d2-hit-law">
+                  <span className="d2-hit-kind">Law</span>
+                  <span className="d2-row-main"><strong>Search Acts, sections and legal terms for “{query.trim()}”</strong><small>Opens Legal Research</small></span>
+                </Link>
               </div>
             )}
           </div>
@@ -203,11 +210,6 @@ export default function DashboardPage() {
                 <Link className="d2-btn ghost" href="/efiling"><FileUp size={15} /> E-Filing</Link>
                 <Link className="d2-btn ghost" href="/title-search"><LandPlot size={15} /> Title Search</Link>
               </div>
-              <form className="d2-hero-search" action="/library/search" role="search">
-                <Library size={17} aria-hidden="true" />
-                <input name="q" type="search" placeholder="Search Acts, sections, legal terms, judgments…" aria-label="Search Legal Research" />
-                <button type="submit">Search</button>
-              </form>
             </section>
 
               <section className="d2-card d2-tasks" id="d2-tasks" aria-label="Tasks">
