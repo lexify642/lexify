@@ -39,7 +39,7 @@ export default async function JudgmentPage({ params }) {
 
   return (
     <>
-      <Crumbs items={[{ label: "Research", href: "/library" }, { label: "Judgments", href: "/library/judgments" }, { label: j.citation || j.jid }]} />
+      <Crumbs items={[{ label: "Legal Research", href: "/library" }, { label: "Judgments", href: "/library/judgments" }, { label: j.citation || j.jid }]} />
       <div className="lx-head">
         <div>
           <div className="lx-eyebrow">{j.court} · {fmtDate(j.decision_date) || j.year}</div>

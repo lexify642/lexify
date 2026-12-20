@@ -37,7 +37,7 @@ export default async function ActPage({ params, searchParams }) {
 
   return (
     <>
-      <Crumbs items={[{ label: "Research", href: "/library" }, { label: "Bare Acts", href: "/library/acts" }, { label: act.short_code || act.title }]} />
+      <Crumbs items={[{ label: "Legal Research", href: "/library" }, { label: "Bare Acts", href: "/library/acts" }, { label: act.short_code || act.title }]} />
       <Head eyebrow={`${act.jurisdiction === "maharashtra" ? "Maharashtra" : isCoi ? "Constitution" : "Central"} · ${act.year || ""}`} title={act.title}
         sub={[act.act_no, act.date_of_assent && `Assent / enactment: ${act.date_of_assent}`, act.ministry].filter(Boolean).join(" · ")}>
         {act.source_pdf && /^https?:/.test(act.source_pdf) && <a className="lx-btn ghost" href={act.source_pdf} target="_blank" rel="noreferrer">Official PDF <ExternalLink size={14} /></a>}

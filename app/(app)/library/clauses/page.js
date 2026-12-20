@@ -18,7 +18,7 @@ export default async function ClausesPage({ searchParams }) {
 
   return (
     <>
-      <Crumbs items={[{ label: "Research", href: "/library" }, { label: "Clause Bank" }]} />
+      <Crumbs items={[{ label: "Legal Research", href: "/library" }, { label: "Clause Bank" }]} />
       <Head eyebrow="Drafting" title="Clause Bank" sub="Every clause from the template bank, de-duplicated. Open a clause to see the templates that use it and its versions in other languages." />
       <div className="lx-tabs">
         {LANGS.map((l) => <Link key={l} className={`lx-tab${lang === l ? " on" : ""}`} href={withParams("/library/clauses", { q: sp.q }, { lang: l })}>{l}</Link>)}

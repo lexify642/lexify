@@ -3,7 +3,7 @@ import { db, pageOf, likeSafe } from "@/lib/library/db";
 import { Crumbs, Head, Pager, Empty, withParams } from "@/components/library/ui";
 import { n } from "@/lib/library/links";
 
-export const metadata = { title: "Bare Acts · LEXIFYI" };
+export const metadata = { title: "Bare Acts · Legal Research · LEXIFYI" };
 
 const JUR = [["", "All"], ["central", "Central"], ["maharashtra", "Maharashtra"], ["constitution", "Constitution"]];
 const STATUS = [["", "Any status"], ["in_force", "In force"], ["repealed", "Repealed"]];
@@ -26,7 +26,7 @@ export default async function ActsPage({ searchParams }) {
 
   return (
     <>
-      <Crumbs items={[{ label: "Research", href: "/library" }, { label: "Bare Acts" }]} />
+      <Crumbs items={[{ label: "Legal Research", href: "/library" }, { label: "Bare Acts" }]} />
       <Head eyebrow="Statutes" title="Bare Acts" sub="Central Acts, Maharashtra State Acts and the Constitution of India, section by section, with amendment history." />
       <form className="lx-search" action="/library/acts">
         <input className="lx-input grow" name="q" defaultValue={sp.q || ""} placeholder="Act title, short name (BNS, CPC, MLRC) or Act number" />

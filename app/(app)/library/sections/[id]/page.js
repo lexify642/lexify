@@ -46,7 +46,7 @@ export default async function SectionPage({ params }) {
 
   return (
     <>
-      <Crumbs items={[{ label: "Research", href: "/library" }, { label: "Bare Acts", href: "/library/acts" }, { label: short, href: hrefFor.act(s.act_id) }, { label }]} />
+      <Crumbs items={[{ label: "Legal Research", href: "/library" }, { label: "Bare Acts", href: "/library/acts" }, { label: short, href: hrefFor.act(s.act_id) }, { label }]} />
       <div className="lx-head">
         <div>
           <div className="lx-eyebrow">{act?.title}{s.chapter ? ` · ${s.chapter}` : ""}</div>

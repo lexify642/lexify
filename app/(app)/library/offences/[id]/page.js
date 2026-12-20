@@ -23,7 +23,7 @@ export default async function OffencePage({ params }) {
 
   return (
     <>
-      <Crumbs items={[{ label: "Research", href: "/library" }, { label: "Element Library", href: "/library/offences" }, { label: `${o.act} ${o.section}` }]} />
+      <Crumbs items={[{ label: "Legal Research", href: "/library" }, { label: "Offences & Elements", href: "/library/offences" }, { label: `${o.act} ${o.section}` }]} />
       <div className="lx-head">
         <div>
           <div className="lx-eyebrow">{o.act} s. {o.section}{o.chapter ? ` · ${o.chapter}` : ""}</div>

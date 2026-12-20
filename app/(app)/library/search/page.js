@@ -32,7 +32,7 @@ export default async function SearchPage({ searchParams }) {
 
   return (
     <>
-      <Crumbs items={[{ label: "Research", href: "/library" }, { label: "Search" }]} />
+      <Crumbs items={[{ label: "Legal Research", href: "/library" }, { label: "Search" }]} />
       <Head eyebrow="Search everything" title={q ? `Results for “${q}”` : "Search"} />
       <form className="lx-search" action="/library/search">
         <input className="lx-input grow" name="q" defaultValue={q} placeholder="Section, judgment, term, template…" autoFocus />

@@ -5,6 +5,7 @@ import "./drafting.css";
 import "./title-search.css";
 import "./shell.css";
 import "./workspace.css";
+import "./dashboard.css";
 
 export const metadata = {
   title: "LEXIFYI",

@@ -1,16 +1,13 @@
 import Link from "next/link";
-import { Sparkles, PenLine, BookOpenText, Gavel, BookA, ShieldAlert, FileStack, Puzzle, Scale, UserRoundSearch, Landmark } from "lucide-react";
+import { PenLine, BookOpenText, Gavel, BookA, FileStack, Puzzle, Scale, UserRoundSearch, Landmark } from "lucide-react";
 import { db } from "@/lib/library/db";
 import { n } from "@/lib/library/links";
 import HeroSearch from "@/components/library/HeroSearch";
 
-export const metadata = { title: "Research · LEXIFYI" };
+export const metadata = { title: "Legal Research · LEXIFYI" };
 
 const MODULES = [
-  { href: "/intelligence", icon: Sparkles, t: "Case Intelligence", d: "Enter the facts — get the offences or remedies, ingredients, evidence, defences, procedure and comparable judgments." },
   { href: "/drafting", icon: PenLine, t: "Drafting Engine", d: "76 guided drafts in English, Hindi, Marathi and Gujarati with a live court-ready preview and legal checks." },
-  { href: "/library/acts", icon: BookOpenText, t: "Bare Acts", d: "Central Acts, all Maharashtra Acts and the Constitution — section text, amendments and as-enacted text." },
-  { href: "/library/offences", icon: ShieldAlert, t: "Element Library", d: "Ingredients to prove, evidence, defences, presumptions, punishment and classification for each offence." },
   { href: "/library/dictionary", icon: BookA, t: "Law Dictionary", d: "Legal words, Latin maxims and judicial doctrines with Hindi, Marathi and Gujarati equivalents." },
   { href: "/library/judges", icon: UserRoundSearch, t: "Judge analytics", d: "Benches, authored judgments and outcome patterns of every Supreme Court judge." },
   { href: "/legal-drafts", icon: FileStack, t: "Template Bank", d: "Ready drafts in English, Hindi, Marathi and Gujarati — open any template straight in the Drafting Engine." },
@@ -36,7 +33,7 @@ export default async function LibraryHome() {
   return (
     <>
       <div className="lx-hero">
-        <div className="lx-eyebrow" style={{ color: "#a5b4fc" }}>Lexifyi Research</div>
+        <div className="lx-eyebrow" style={{ color: "#c4b5fd" }}>Legal Research · search everything</div>
         <h1>Indian law, connected.</h1>
         <p>Every section links to the old-law equivalent, the offence elements, dictionary terms and the clauses that rely on it.</p>
         <HeroSearch />
@@ -58,6 +55,7 @@ export default async function LibraryHome() {
         ))}
       </div>
 
+      <h2 className="lx-section-h">Related tools</h2>
       <div className="lx-grid c3" style={{ marginBottom: 22 }}>
         {MODULES.map((m) => (
           <Link key={m.href} href={m.href} className="lx-card lx-module">

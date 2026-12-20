@@ -27,7 +27,7 @@ export default async function TermPage({ params }) {
 
   return (
     <>
-      <Crumbs items={[{ label: "Research", href: "/library" }, { label: "Law Dictionary", href: "/library/dictionary" }, { label: t.term }]} />
+      <Crumbs items={[{ label: "Legal Research", href: "/library" }, { label: "Law Dictionary", href: "/library/dictionary" }, { label: t.term }]} />
       <div className="lx-head">
         <div>
           <div className="lx-eyebrow">{kindLabel}</div>

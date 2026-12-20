@@ -21,7 +21,7 @@ export default async function DictionaryPage({ searchParams }) {
 
   return (
     <>
-      <Crumbs items={[{ label: "Research", href: "/library" }, { label: "Law Dictionary" }]} />
+      <Crumbs items={[{ label: "Legal Research", href: "/library" }, { label: "Law Dictionary" }]} />
       <Head eyebrow="Reference" title="Law Dictionary" sub="Legal words, Latin maxims and doctrines from Supreme Court judgments — meaning, a plain explanation, an illustration and the Hindi, Marathi and Gujarati equivalents." />
       <form className="lx-search" action="/library/dictionary">
         <input className="lx-input grow" name="q" defaultValue={sp.q || ""} placeholder="Search a term in English, हिंदी, मराठी or ગુજરાતી" />

@@ -22,7 +22,7 @@ export default async function FeesPage({ searchParams }) {
 
   return (
     <>
-      <Crumbs items={[{ label: "Research", href: "/library" }, { label: "Court fee & limitation" }]} />
+      <Crumbs items={[{ label: "Legal Research", href: "/library" }, { label: "Court fee & limitation" }]} />
       <Head eyebrow="Calculators" title="Court fee & limitation" sub="Ad-valorem court fee by State and forum, linked to the matter and client, and limitation periods with the event from which time runs." />
       <div className="lx-tabs">
         <Link className={`lx-tab${tab === "fee" ? " on" : ""}`} href="/library/fees">Court fee calculator</Link>

@@ -16,7 +16,7 @@ export default async function JudgesPage({ searchParams }) {
   const { data, count } = await query.range(from, to);
   return (
     <>
-      <Crumbs items={[{ label: "Research", href: "/library" }, { label: "Judges" }]} />
+      <Crumbs items={[{ label: "Legal Research", href: "/library" }, { label: "Judges" }]} />
       <Head eyebrow="Analytics" title="Supreme Court judges" sub="Every judge in the judgment database, with the number of judgments they sat on and authored, and their outcome patterns by subject." />
       <form className="lx-search" action="/library/judges">
         <input className="lx-input grow" name="q" defaultValue={sp.q || ""} placeholder="Judge name" />

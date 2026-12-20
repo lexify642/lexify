@@ -25,7 +25,7 @@ export default async function ClausePage({ params }) {
 
   return (
     <>
-      <Crumbs items={[{ label: "Research", href: "/library" }, { label: "Clause Bank", href: `/library/clauses?lang=${c.language}` }, { label: c.clause_id }]} />
+      <Crumbs items={[{ label: "Legal Research", href: "/library" }, { label: "Clause Bank", href: `/library/clauses?lang=${c.language}` }, { label: c.clause_id }]} />
       <div className="lx-head">
         <div>
           <div className="lx-eyebrow">{c.language} · {c.category}{c.type ? ` · ${c.type}` : ""}</div>

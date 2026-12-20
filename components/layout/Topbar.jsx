@@ -1,47 +1,26 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Search, LogOut, LayoutDashboard, LayoutGrid, ChevronRight, X } from "lucide-react";
-import { FEATURE_GROUPS, featureForPath } from "./navItems";
-import { LOGO_URL } from "@/lib/brand";
-import { useCurrentUser, useSignOut } from "@/components/auth/AuthProvider";
+import { Search, Menu, ChevronRight } from "lucide-react";
+import { featureForPath } from "./navItems";
 import { openCommandPalette } from "@/components/library/CommandPalette";
+import { openSidebar } from "./Sidebar";
 
+// A light bar above each page: the menu button (phones), where you are, search, and any page actions.
 export default function Topbar({ leftSlot, children }) {
   const pathname = usePathname();
   const feature = featureForPath(pathname);
   const onDashboard = pathname === "/";
-  const currentUser = useCurrentUser();
-  const signOut = useSignOut();
-  const [menu, setMenu] = useState(false);
-  const menuRef = useRef(null);
-  const initials = (currentUser?.name || "?").split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
-
-  useEffect(() => { setMenu(false); }, [pathname]);
-  useEffect(() => {
-    if (!menu) return undefined;
-    const close = (e) => { if (e.key === "Escape") setMenu(false); };
-    const out = (e) => { if (menuRef.current && !menuRef.current.contains(e.target)) setMenu(false); };
-    window.addEventListener("keydown", close);
-    window.addEventListener("mousedown", out);
-    return () => { window.removeEventListener("keydown", close); window.removeEventListener("mousedown", out); };
-  }, [menu]);
 
   return (
     <header className="topbar lx-topbar">
-      <Link className="topbar-brand" href="/" aria-label="LEXIFYI dashboard">
-        <img className="brand-logo" src={LOGO_URL} alt="" />
-        <span>LEXIFYI</span>
-      </Link>
+      <button type="button" className="lx-menu" onClick={openSidebar} aria-label="Open menu"><Menu size={19} /></button>
       {!onDashboard && (
-        <Link href="/" className="lx-dash-btn" title="Back to Dashboard">
-          <LayoutDashboard size={15} /> <span>Dashboard</span>
-        </Link>
-      )}
-      {feature && (
-        <span className="lx-crumb-now"><ChevronRight size={14} />{feature.label}</span>
+        <nav className="lx-crumb" aria-label="Breadcrumb">
+          <Link href="/">Dashboard</Link>
+          {feature && <><ChevronRight size={14} /><span>{feature.label}</span></>}
+        </nav>
       )}
       <div className="lx-top-mid">
         {leftSlot || (
@@ -50,37 +29,7 @@ export default function Topbar({ leftSlot, children }) {
           </button>
         )}
       </div>
-      <div className="top-actions">
-        {children}
-        <div className="lx-apps" ref={menuRef}>
-          <button type="button" className="lx-apps-btn" onClick={() => setMenu((m) => !m)} aria-expanded={menu} title="All features">
-            <LayoutGrid size={16} /> <span>All features</span>
-          </button>
-          {menu && (
-            <div className="lx-apps-pop" role="menu">
-              <div className="lx-apps-head"><b>All features</b><button type="button" onClick={() => setMenu(false)} aria-label="Close"><X size={15} /></button></div>
-              <div className="lx-apps-cols">
-                {FEATURE_GROUPS.map((g) => (
-                  <div key={g.key}>
-                    <div className="lx-apps-group">{g.label}</div>
-                    {g.items.map((i) => (
-                      <Link key={i.key} href={i.href} className={`lx-apps-item${feature?.key === i.key ? " on" : ""}`} role="menuitem">
-                        <span className="ic" style={{ color: g.tint, background: g.tint + "14" }}><i.icon size={15} /></span>{i.label}
-                      </Link>
-                    ))}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-        <span className="topbar-user-name" title={currentUser.email}>
-          <span className="lx-avatar">{initials}</span> <span className="nm">{currentUser.name}</span>
-        </span>
-        <button type="button" className="lx-logout" onClick={signOut} title="Log out" aria-label="Log out">
-          <LogOut size={15} />
-        </button>
-      </div>
+      <div className="top-actions">{children}</div>
     </header>
   );
 }

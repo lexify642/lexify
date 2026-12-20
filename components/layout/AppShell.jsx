@@ -1,10 +1,11 @@
 import CommandPalette from "@/components/library/CommandPalette";
+import Sidebar from "./Sidebar";
 
-// No sidebar: the full width goes to the work. Navigation is the Dashboard (feature cards),
-// the Dashboard button and the All-features menu in the top bar.
+// A dark sidebar on the left lists every feature; the page fills the rest.
 export default function AppShell({ children }) {
   return (
     <div className="app-shell lx-shell">
+      <Sidebar />
       <main className="main">{children}</main>
       <CommandPalette />
     </div>

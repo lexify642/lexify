@@ -21,7 +21,7 @@ export default async function JudgePage({ params }) {
 
   return (
     <>
-      <Crumbs items={[{ label: "Research", href: "/library" }, { label: "Judges", href: "/library/judges" }, { label: judge.name }]} />
+      <Crumbs items={[{ label: "Legal Research", href: "/library" }, { label: "Judges", href: "/library/judges" }, { label: judge.name }]} />
       <Head eyebrow="Supreme Court of India" title={`Justice ${judge.name}`} sub={`Judgments on record ${judge.first_year}–${judge.last_year}`}>
         
       </Head>

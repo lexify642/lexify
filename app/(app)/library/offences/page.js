@@ -3,7 +3,7 @@ import { db, pageOf, likeSafe } from "@/lib/library/db";
 import { Crumbs, Head, Pager, Empty, withParams } from "@/components/library/ui";
 import { hrefFor } from "@/lib/library/links";
 
-export const metadata = { title: "Element Library · LEXIFYI" };
+export const metadata = { title: "Offences & Elements · Legal Research · LEXIFYI" };
 const ACTS = ["BNS", "BNSS", "BSA", "POCSO", "NDPS", "SCST", "PWDVA", "DPA", "NIA", "CPC", "HMA", "TPA", "ICA", "MLRC"];
 
 export default async function OffencesPage({ searchParams }) {
@@ -21,8 +21,8 @@ export default async function OffencesPage({ searchParams }) {
 
   return (
     <>
-      <Crumbs items={[{ label: "Research", href: "/library" }, { label: "Element Library" }]} />
-      <Head eyebrow="Trial preparation" title="Element Library" sub="For each offence and cause of action: the ingredients the prosecution or plaintiff must prove, the evidence that proves them, available defences, statutory presumptions, punishment and classification." />
+      <Crumbs items={[{ label: "Legal Research", href: "/library" }, { label: "Offences & Elements" }]} />
+      <Head eyebrow="Trial preparation" title="Offences & Elements" sub="For each offence and cause of action: the ingredients the prosecution or plaintiff must prove, the evidence that proves them, available defences, statutory presumptions, punishment and classification." />
       <form className="lx-search" action="/library/offences">
         <input className="lx-input grow" name="q" defaultValue={sp.q || ""} placeholder="Offence (cheating, theft, dowry death…), section number or old IPC section" />
         <select className="lx-select" name="c" defaultValue={sp.c || ""}><option value="">Cognizable?</option><option value="Cognizable">Cognizable</option><option value="Non">Non-cognizable</option></select>
