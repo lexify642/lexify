@@ -19,7 +19,7 @@ export const FEATURE_GROUPS = [
     ],
   },
   {
-    key: "research", label: "Research & analysis", tint: "#7b3fe4",
+    key: "research", label: "Research & Analysis", tint: "#7b3fe4",
     items: [
       { key: "research", href: "/library", icon: Library, label: "Legal Research", desc: "One place for research: search everything, Case Intelligence, Bare Acts and the offence elements." },
       { key: "title-search", href: "/title-search", icon: LandPlot, label: "Title Search", desc: "Official-portal search, Index-II / 7/12 reading, chain of title and the title report." },

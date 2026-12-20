@@ -14,15 +14,11 @@ import { useAppointments } from "@/components/appointments/AppointmentsContext";
 import { useChat } from "@/components/chat/ChatContext";
 import { useStaffDirectory } from "@/components/staff/StaffDirectoryContext";
 import { useCurrentUser } from "@/components/auth/AuthProvider";
-import { displayDate } from "@/components/cases/utils";
 import { computeDashboard, searchWorkspace, localISODate } from "@/components/dashboard/dashboardData";
 import { daysAgo } from "@/components/intelligence/shared";
 import MiniCalendar from "@/components/dashboard/MiniCalendar";
-import { computeRecentActivity } from "@/components/intelligence/activity";
-import { useAttachments } from "@/components/chat/AttachmentsContext";
 import {
-  Search, Plus, Gavel, MessagesSquare, BellRing, Hourglass, History, ChevronLeft, ChevronRight,
-  FolderKanban, Library, PenLine, FileStack, BookA, LandPlot, ListChecks, CalendarPlus,
+  Search, Plus, ChevronLeft, ChevronRight, FolderKanban, Library, PenLine, FileStack, BookA, LandPlot, FileUp,
 } from "lucide-react";
 
 // Read the clock on the client only (the server may sit in another time
@@ -54,18 +50,6 @@ function plural(n, word) {
   return `${n} ${word}${n === 1 ? "" : "s"}`;
 }
 
-function daysLeftLabel(daysLeft) {
-  if (daysLeft < 0) return `${plural(-daysLeft, "day")} late`;
-  if (daysLeft === 0) return "Today";
-  return `${plural(daysLeft, "day")} left`;
-}
-
-function daysLeftTone(daysLeft) {
-  if (daysLeft <= 2) return "red";
-  if (daysLeft <= 7) return "orange";
-  return "green";
-}
-
 
 const QUICK = [
   { href: "/cases", icon: FolderKanban, label: "Matters" },
@@ -95,27 +79,15 @@ function taskPill(task, tab, today) {
   return { text: `Due ${shortDate(task.dueDate)}`, tone: "" };
 }
 
-function Row({ href, title, meta, pill, tone }) {
-  return (
-    <li>
-      <Link href={href} className="d2-row">
-        <span className="d2-row-main"><strong>{title}</strong>{meta && <small>{meta}</small>}</span>
-        {pill && <span className={`d2-pill ${tone || ""}`}>{pill}</span>}
-      </Link>
-    </li>
-  );
-}
-
 export default function DashboardPage() {
   const now = useNow();
   const today = now ? localISODate(now) : null;
   const currentUser = useCurrentUser();
 
-  const { cases, auditLog, loading: casesLoading } = useCases();
+  const { cases, loading: casesLoading } = useCases();
   const { tasks, addTask, updateTaskStatus, loading: tasksLoading } = useTasks();
   const { appointments, loading: appointmentsLoading } = useAppointments();
   const { messages, loading: chatLoading } = useChat();
-  const { attachments } = useAttachments();
   const { staff, loading: staffLoading } = useStaffDirectory();
   const staffNames = useMemo(() => [currentUser.name, ...staff.map((p) => p.full_name)], [staff, currentUser.name]);
   const loading = !today || casesLoading || tasksLoading || appointmentsLoading || chatLoading || staffLoading;
@@ -123,10 +95,6 @@ export default function DashboardPage() {
   const data = useMemo(
     () => (today ? computeDashboard({ cases, tasks, appointments, messages, staffNames }, today) : null),
     [cases, tasks, appointments, messages, staffNames, today]
-  );
-  const activity = useMemo(
-    () => computeRecentActivity({ tasks, cases, attachments: attachments || [], auditLog: auditLog || [] }, 12),
-    [tasks, cases, attachments, auditLog]
   );
 
   const [query, setQuery] = useState("");
@@ -136,7 +104,6 @@ export default function DashboardPage() {
   const [taskModalOpen, setTaskModalOpen] = useState(false);
   const [taskTab, setTaskTab] = useState("overdue");
   const [taskPage, setTaskPage] = useState(0);
-  const [focus, setFocus] = useState("hearings");
 
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(null);
@@ -170,26 +137,6 @@ export default function DashboardPage() {
     return { pending, overdue: data?.overdueTasks || [], completed };
   }, [tasks, today, data]);
 
-  // Tasks due in the next 7 days plus new matters nobody has been assigned to.
-  const reminders = useMemo(() => {
-    if (!today) return [];
-    const week = new Date(`${today}T00:00:00`);
-    week.setDate(week.getDate() + 7);
-    const until = localISODate(week);
-    const soon = taskLists.pending
-      .filter((t) => t.dueDate && t.dueDate <= until)
-      .map((t) => ({
-        id: `t-${t.id}`, href: `/tasks/${t.id}`, title: t.title,
-        meta: [caseByNo.get(t.caseNo)?.number || t.clientName, t.assignedToName].filter(Boolean).join(" · "),
-        pill: t.dueDate === today ? "Today" : shortDate(t.dueDate), tone: t.dueDate === today ? "orange" : "",
-      }));
-    const unassigned = (data?.unassignedMatters || []).map((m) => ({
-      id: `m-${m.caseNo}`, href: m.href, title: `Assign an advocate: ${m.parties}`,
-      meta: [m.number, m.court].filter(Boolean).join(" · "), pill: "Assign", tone: "violet",
-    }));
-    return [...soon, ...unassigned];
-  }, [taskLists, data, today, caseByNo]);
-
   const events = useMemo(() => [
     ...cases.filter((c) => c.date).map((c) => ({ date: c.date, kind: "Hearing", title: c.parties, href: `/cases/${c.no}` })),
     ...appointments.filter((a) => a.date && a.status !== "Cancelled").map((a) => ({
@@ -204,74 +151,6 @@ export default function DashboardPage() {
   const pages = Math.max(1, Math.ceil(list.length / PAGE));
   const pageNo = Math.min(taskPage, pages - 1);
   const shown = list.slice(pageNo * PAGE, pageNo * PAGE + PAGE);
-
-  const sections = [
-    { key: "hearings", icon: Gavel, label: "Today's hearings", count: data?.hearingsToday.length, href: "/calendar" },
-    { key: "clients", icon: MessagesSquare, label: "Clients waiting for a reply", count: data?.clientsWaiting.length, href: "/chat" },
-    { key: "reminders", icon: BellRing, label: "Tasks and reminders", count: reminders.length, href: "/tasks" },
-    { key: "deadlines", icon: Hourglass, label: "Filing and limitation deadlines", count: data?.deadlines.length, href: "/calendar" },
-    { key: "activity", icon: History, label: "Recent activities", count: undefined, href: "/cases" },
-  ];
-  const focused = sections.find((s) => s.key === focus);
-
-  const tiles = [
-    { key: "hearings", label: "Hearings today", value: data?.counts.hearingsToday },
-    { key: "overdue", label: "Tasks overdue", value: data?.counts.tasksOverdue, alert: true },
-    { key: "today", label: "Due today", value: data?.counts.dueToday },
-    { key: "clients", label: "Clients waiting", value: data?.counts.clientsWaiting },
-  ];
-  function onTile(key) {
-    if (key === "overdue" || key === "today") { setTaskTab(key === "overdue" ? "overdue" : "pending"); setTaskPage(0); document.getElementById("d2-tasks")?.scrollIntoView({ behavior: "smooth", block: "start" }); }
-    else { setFocus(key); document.getElementById("d2-focus")?.scrollIntoView({ behavior: "smooth", block: "start" }); }
-  }
-
-  function focusBody() {
-    if (loading) return <p className="d2-empty">Loading…</p>;
-    if (focus === "hearings") return data.hearingsToday.length ? (
-      <ul className="d2-list">
-        {data.hearingsToday.map((h) => (
-          <li key={h.caseNo}>
-            <Link href={h.href} className="d2-row">
-              <span className="d2-time">{h.time || "—"}</span>
-              <span className="d2-row-main">
-                <strong>{h.parties}</strong>
-                <small>{[h.number, h.court].filter(Boolean).join(" · ")}</small>
-                <small>{h.room || "Court room —"} · Item {h.itemNo || "—"}</small>
-              </span>
-              {h.stage && <span className="d2-pill violet">{h.stage}</span>}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    ) : <p className="d2-empty">No hearings listed for today.</p>;
-    if (focus === "clients") return data.clientsWaiting.length ? (
-      <ul className="d2-list">
-        {data.clientsWaiting.map((c) => (
-          <Row key={c.clientName} href={c.href} title={c.clientName} meta={c.preview}
-            pill={c.waitingDays > 0 ? plural(c.waitingDays, "day") : "Today"} tone={c.waitingDays >= 2 ? "red" : "orange"} />
-        ))}
-      </ul>
-    ) : <p className="d2-empty">No client is waiting on a reply.</p>;
-    if (focus === "reminders") return reminders.length ? (
-      <ul className="d2-list">{reminders.map((r) => <Row key={r.id} {...r} />)}</ul>
-    ) : <p className="d2-empty">Nothing due in the next 7 days, and every matter has an advocate.</p>;
-    if (focus === "deadlines") return data.deadlines.length ? (
-      <ul className="d2-list">
-        {data.deadlines.map((d) => (
-          <Row key={d.id} href={d.href} title={d.title} meta={[d.kind, d.caseLabel, displayDate(d.date)].filter(Boolean).join(" · ")}
-            pill={daysLeftLabel(d.daysLeft)} tone={daysLeftTone(d.daysLeft)} />
-        ))}
-      </ul>
-    ) : <p className="d2-empty">No filing or limitation dates in the next 30 days.</p>;
-    return activity.length ? (
-      <ul className="d2-list">
-        {activity.map((a) => (
-          <Row key={a.id} href={a.href} title={`${a.user || "Someone"} ${a.action}`}
-            meta={[a.caseLabel, new Date(a.timestamp).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })].filter(Boolean).join(" · ")} />
-        ))}
-      </ul>
-    ) : <p className="d2-empty">No recent activity yet.</p>;
-  }
 
   return (
     <AppShell>
@@ -318,27 +197,19 @@ export default function DashboardPage() {
 
         <div className="d2-grid">
           <div className="d2-main">
-            <section className="d2-hero" aria-label="Today at a glance">
-              <div className="d2-hero-text">
-                <span className="d2-eyebrow">Today at a glance</span>
-                <h2>{loading ? "Loading your day…" : data.counts.hearingsToday ? `${plural(data.counts.hearingsToday, "hearing")} on the board today` : "No hearings on the board today"}</h2>
-                <div className="d2-hero-actions">
-                  <button type="button" className="d2-btn light" onClick={() => openModal("case")}><Plus size={15} /> Add case</button>
-                  <button type="button" className="d2-btn ghost" onClick={() => setTaskModalOpen(true)}><ListChecks size={15} /> New task</button>
-                  <Link className="d2-btn ghost" href="/calendar"><CalendarPlus size={15} /> Calendar</Link>
-                </div>
+            <section className="d2-hero" aria-label="Quick actions">
+              <div className="d2-hero-actions">
+                <button type="button" className="d2-btn light" onClick={() => openModal("case")}><Plus size={15} /> Add case</button>
+                <Link className="d2-btn ghost" href="/efiling"><FileUp size={15} /> E-Filing</Link>
+                <Link className="d2-btn ghost" href="/title-search"><LandPlot size={15} /> Title Search</Link>
               </div>
-              <div className="d2-tiles">
-                {tiles.map((t) => (
-                  <button key={t.key} type="button" onClick={() => onTile(t.key)} className={`d2-tile${t.alert && t.value > 0 ? " alert" : ""}`}>
-                    <b>{loading ? "–" : t.value}</b>
-                    <span>{t.label}</span>
-                  </button>
-                ))}
-              </div>
+              <form className="d2-hero-search" action="/library/search" role="search">
+                <Library size={17} aria-hidden="true" />
+                <input name="q" type="search" placeholder="Search Acts, sections, legal terms, judgments…" aria-label="Search Legal Research" />
+                <button type="submit">Search</button>
+              </form>
             </section>
 
-            <div className="d2-split">
               <section className="d2-card d2-tasks" id="d2-tasks" aria-label="Tasks">
                 <div className="d2-card-head">
                   <div className="d2-seg" role="tablist">
@@ -349,7 +220,10 @@ export default function DashboardPage() {
                       </button>
                     ))}
                   </div>
-                  <Link className="d2-link" href="/tasks">All tasks →</Link>
+                  <span className="d2-head-links">
+                    <button type="button" className="d2-link" onClick={() => setTaskModalOpen(true)}>+ New task</button>
+                    <Link className="d2-link" href="/tasks">All tasks →</Link>
+                  </span>
                 </div>
                 {loading ? <p className="d2-empty">Loading…</p> : shown.length ? (
                   <ul className="d2-list d2-task-list">
@@ -388,27 +262,6 @@ export default function DashboardPage() {
                   </div>
                 )}
               </section>
-
-              <section className="d2-card d2-focus" id="d2-focus" aria-label={focused.label}>
-                <div className="d2-menu" role="tablist" aria-orientation="vertical">
-                  {sections.map((s) => (
-                    <button key={s.key} type="button" role="tab" aria-selected={focus === s.key}
-                      className={`d2-menu-item${focus === s.key ? " on" : ""}`} onClick={() => setFocus(s.key)}>
-                      <s.icon size={16} />
-                      <span>{s.label}</span>
-                      {!loading && typeof s.count === "number" && <span className="n">{s.count}</span>}
-                    </button>
-                  ))}
-                </div>
-                <div className="d2-focus-body">
-                  <div className="d2-card-head">
-                    <h2>{focused.label}</h2>
-                    <Link className="d2-link" href={focused.href}>Open →</Link>
-                  </div>
-                  {focusBody()}
-                </div>
-              </section>
-            </div>
           </div>
 
           <aside className="d2-side">
