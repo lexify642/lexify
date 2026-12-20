@@ -18,7 +18,7 @@ import { computeDashboard, searchWorkspace, localISODate } from "@/components/da
 import { daysAgo } from "@/components/intelligence/shared";
 import MiniCalendar from "@/components/dashboard/MiniCalendar";
 import {
-  Search, Plus, ChevronLeft, ChevronRight, FolderKanban, Library, PenLine, FileStack, BookA, LandPlot, FileUp,
+  Search, Plus, ChevronLeft, ChevronRight, LandPlot, FileUp,
 } from "lucide-react";
 
 // Read the clock on the client only (the server may sit in another time
@@ -50,15 +50,6 @@ function plural(n, word) {
   return `${n} ${word}${n === 1 ? "" : "s"}`;
 }
 
-
-const QUICK = [
-  { href: "/cases", icon: FolderKanban, label: "Matters" },
-  { href: "/library", icon: Library, label: "Legal Research" },
-  { href: "/drafting", icon: PenLine, label: "Drafting" },
-  { href: "/legal-drafts", icon: FileStack, label: "Template Bank" },
-  { href: "/library/dictionary", icon: BookA, label: "Dictionary" },
-  { href: "/title-search", icon: LandPlot, label: "Title Search" },
-];
 
 const TASK_TABS = [
   { key: "pending", label: "Pending" },
@@ -194,13 +185,6 @@ export default function DashboardPage() {
             )}
           </div>
         </header>
-
-        <nav className="d2-chips" aria-label="Quick links">
-          <span className="d2-chip on">Overview</span>
-          {QUICK.map((q) => (
-            <Link key={q.href} href={q.href} className="d2-chip"><q.icon size={15} />{q.label}</Link>
-          ))}
-        </nav>
 
         <div className="d2-grid">
           <div className="d2-main">

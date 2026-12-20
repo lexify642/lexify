@@ -1,7 +1,7 @@
 /* Dashboard (Dec 2026, v2): greeting + search, quick-link chips, a violet "today"
    band, tasks with Pending / Overdue / Completed, a section switcher and a calendar. */
 .d2 { padding:22px 32px 56px; margin:0 auto; }
-.d2-head { display:flex; align-items:center; justify-content:space-between; gap:24px; flex-wrap:wrap; margin-bottom:18px; }
+.d2-head { display:flex; align-items:center; justify-content:space-between; gap:24px; flex-wrap:wrap; margin-bottom:22px; }
 .d2-greet h1 { margin:0; font-size:26px; font-weight:800; letter-spacing:-.02em; color:var(--ink); }
 .d2-greet p { margin:4px 0 0; color:var(--muted); font-size:14px; }
 .d2-search { position:relative; width:min(460px,100%); }
