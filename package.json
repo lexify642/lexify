@@ -17,7 +17,8 @@
     "ai:generate": "node scripts/generate-ai-analysis.mjs",
     "email:test": "node scripts/send-test-email.mjs",
     "demo:seed": "node scripts/seed-demo.mjs",
-    "test:efiling": "node --conditions=react-server --test \"tests/efiling/*.test.mjs\""
+    "test:efiling": "node --conditions=react-server --test \"tests/efiling/*.test.mjs\"",
+    "test:research": "node --conditions=react-server --test \"tests/research/*.test.mjs\""
   },
   "dependencies": {
     "@fullcalendar/core": "^6.1.21",
@@ -51,6 +52,7 @@
     "jspdf-autotable": "^5.0.8",
     "jszip": "^3.10.2",
     "katex": "^0.17.0",
+    "hyparquet": "^1.26.2",
     "lucide-react": "^1.28.0",
     "mammoth": "^1.13.0",
     "next": "^16.2.12",
@@ -65,8 +67,7 @@
   },
   "devDependencies": {
     "eslint": "^9.0.0",
-    "eslint-config-next": "^16.2.12",
-    "hyparquet": "^1.26.2"
+    "eslint-config-next": "^16.2.12"
   },
   "allowScripts": {
     "core-js@3.49.0": true,

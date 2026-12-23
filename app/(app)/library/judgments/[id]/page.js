@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { db, inList } from "@/lib/library/db";
 import { Crumbs, Card, Empty, OutcomeBadge } from "@/components/library/ui";
 import { hrefFor, fmtDate, n } from "@/lib/library/links";
+import { supremeCourtPdf } from "@/lib/caselaw/courts";
 import CopyButton from "@/components/library/CopyButton";
 
 export async function generateMetadata({ params }) {
@@ -39,7 +40,7 @@ export default async function JudgmentPage({ params }) {
 
   return (
     <>
-      <Crumbs items={[{ label: "Legal Research", href: "/library" }, { label: "Judgments", href: "/library/judgments" }, { label: j.citation || j.jid }]} />
+      <Crumbs items={[{ label: "Legal Research", href: "/library" }, { label: "Case Law", href: "/library/case-law" }, { label: j.citation || j.jid }]} />
       <div className="lx-head">
         <div>
           <div className="lx-eyebrow">{j.court} · {fmtDate(j.decision_date) || j.year}</div>
@@ -53,7 +54,10 @@ export default async function JudgmentPage({ params }) {
             {j.times_cited > 0 && <span className="lx-badge blue">Cited in {n(j.times_cited)} later SC judgments</span>}
           </div>
         </div>
-        <CopyButton text={cite} label="Copy citation" />
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          {supremeCourtPdf(j) && <a className="lx-btn sm" href={supremeCourtPdf(j)} target="_blank" rel="noopener noreferrer">Read full judgment</a>}
+          <CopyButton text={cite} label="Copy citation" />
+        </div>
       </div>
 
       <div className="lx-split">

@@ -6,6 +6,7 @@ import "./title-search.css";
 import "./shell.css";
 import "./workspace.css";
 import "./dashboard.css";
+import "./research.css";
 
 export const metadata = {
   title: "LEXIFYI",

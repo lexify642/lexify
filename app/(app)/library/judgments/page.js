@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
+import { withParams } from "@/components/library/ui";
 
-// Removed — judgments list (individual judgments stay reachable from Case Intelligence).
-export default function Page() {
-  redirect("/library");
+// The judgments list is now the Case Law page; old links keep their search.
+export default async function JudgmentsIndex({ searchParams }) {
+  const { q, section, act } = await searchParams;
+  redirect(withParams("/library/case-law", { q, section, act }));
 }
