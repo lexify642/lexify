@@ -26,6 +26,21 @@ Extension ID (fixed by `"key"` in `manifest.json`): `ehdjkjbneaelhlnoeiikmplkaei
 | `sidepanel.*` | The side panel UI (vanilla JS, no remote code, text-only rendering). |
 | `builtin-mappings.js` | Mappings for the synthetic practice portal only. |
 
+## Title search: Maharashtra land records and IGR (v1.1.0)
+
+Files: `landrecords.js` (runs on the land-record / IGR portals, only in tabs opened from a Lexifyi title
+search), `lexifyi-bridge.js` (runs on the Lexifyi site and relays the page's *open portal* requests),
+and the `lex-ts:*` handlers in `background.js`. Portal hosts are listed in `config.js → landPortals`.
+
+Flow: Lexifyi title search → *Get 7/12 with Lexifyi* → the extension opens the portal and selects
+division / district / taluka / village (English or Marathi names) and types the survey number → the
+advocate enters the CAPTCHA, logs in and pays → the downloaded PDF (or *Send this page to Lexifyi*) goes
+to `POST /api/ext/v1/title-docs` → the title search picks it up and reads it.
+
+The field matching is by label and option text, because the portals change their markup. If a portal
+changes, adjust the matchers in `landrecords.js`; the advocate can always fill the form by hand and drop
+the PDF in. Updating to 1.1.0 asks for the new *downloads* permission and the portal sites.
+
 ## Adding another portal
 
 Add its origin to `config.js` → `LEX_CONFIG.portals`, to `manifest.json` → `content_scripts.matches`, and a profile to `lib/efiling/portals.js`. Then teach its pages with **Teach this page**.

@@ -17,6 +17,7 @@
     "ai:generate": "node scripts/generate-ai-analysis.mjs",
     "email:test": "node scripts/send-test-email.mjs",
     "demo:seed": "node scripts/seed-demo.mjs",
+    "lgd:import": "node scripts/import-lgd.mjs",
     "test:efiling": "node --conditions=react-server --test \"tests/efiling/*.test.mjs\""
   },
   "dependencies": {

@@ -4,16 +4,20 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   MapPin, Globe, Upload, GitBranch, ShieldAlert, FileSignature, Copy, Check, ExternalLink, Loader2, Trash2, RotateCcw,
-  CheckCircle2, CircleDashed, XCircle, Printer, ScanText, Sparkles, ChevronRight, Info, ArrowRight,
+  CheckCircle2, CircleDashed, XCircle, Printer, ScanText, Sparkles, ChevronRight, Info, ArrowRight, Download, PenLine, Puzzle,
 } from "lucide-react";
 import DownloadDocx from "@/components/library/DownloadDocx";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCases } from "@/components/cases/CasesContext";
 import { listRecords, saveRecord, updateRecord } from "@/lib/matterRecords.client";
 import ConnectedTools from "@/components/cases/ConnectedTools";
 import { DOC_TYPES, NATURE_LABEL, detectType, parseByType } from "@/lib/titleSearch/parse";
 import { buildChain, runRules, summarise } from "@/lib/titleSearch/rules";
 import { buildReport, buildCertificate, isClear } from "@/lib/titleSearch/report";
+import { buildTir, tirOpinion, OPINIONS, APPROVAL_CHECKS, textToDoc } from "@/lib/titleSearch/tir";
+import { LAND_PORTALS, DOC_KIND_LABEL, portalTask } from "@/lib/titleSearch/portals";
+import { openPortalWithExtension, useFilingExtension } from "@/lib/titleSearch/extensionBridge.client";
+import LgdPicker from "@/components/title-search/LgdPicker";
 
 const STORE = "lexifyi-title-search-v1";
 const STEPS = [
@@ -29,7 +33,17 @@ const EMPTY = {
   district: "", taluka: "", village: "", survey: "", hissa: "", area: "", description: "", boundaries: "",
   owners: "", searchYears: 30, sro: "", searchReceipt: "", purpose: "", addressee: "", reference: "", tribal: "",
   advocateName: "", enrolment: "", advocateAddress: "", place: "", reportDate: "", lang: "en",
+  // LGD codes (filled by the district → taluka → village drop-downs) and local-script names for the portals
+  districtCode: "", talukaCode: "", villageCode: "", pincode: "", districtMr: "", talukaMr: "", villageMr: "",
+  // Title Investigation Report (15-part) details
+  clientType: "mortgagee", engagementDate: "", feeBasis: "", reraNo: "", societyDetails: "", duesStatus: "", litigationNotes: "",
+  tirApproved: false, approvals: {},
 };
+const newSearchKey = () => `ts${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+// Portal record kind → document type used by the reader.
+const KIND_TO_TYPE = { satbara: "satbara", "8a": "other", propertyCard: "propertyCard", ferfar: "ferfar", index2: "index2", other: "other" };
+// Which extension portals each official-search card offers.
+const SOURCE_PORTALS = { satbara: ["satbara"], dsatbara: ["dsatbara"], igr: ["igr_free", "igr_paid"] };
 
 // Official portals. The advocate searches there (CAPTCHA, fees) and downloads; Lexifyi never scrapes them.
 const SOURCES = [
@@ -146,8 +160,14 @@ export default function TitleSearchWorkspace() {
   const [aiMsg, setAiMsg] = useState("");
   const [tpl, setTpl] = useState([]);
   const [which, setWhich] = useState("report");
-  const [draft, setDraft] = useState({ report: "", certificate: "" });
-  const [edited, setEdited] = useState({ report: false, certificate: false });
+  const [draft, setDraft] = useState({ report: "", certificate: "", tir: "" });
+  const [edited, setEdited] = useState({ report: false, certificate: false, tir: false });
+  const [searchKey, setSearchKey] = useState("");
+  const [portalLog, setPortalLog] = useState([]); // records received from the portals through the extension
+  const [portalMsg, setPortalMsg] = useState("");
+  const [toDraft, setToDraft] = useState(false);
+  const [aiBusy, setAiBusy] = useState(false);
+  const router = useRouter();
   const fileRef = useRef(null);
   const ready = useRef(false);
   const sp = useSearchParams();
@@ -166,13 +186,15 @@ export default function TitleSearchWorkspace() {
       setRecId(r.id);
       if (sp.get("case") === caseNo && r.data?.p) {
         setP({ ...EMPTY, ...r.data.p }); setDocs(r.data.docs || []); setFlagState(r.data.flagState || {});
+        if (r.data.searchKey) setSearchKey(r.data.searchKey);
+        setPortalLog(r.data.portalLog || []);
       }
     }).catch(() => {});
   }, [caseNo]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function saveToMatter() {
     if (!matter) return;
-    const data = { p, docs: docs.map(({ text, ...d }) => ({ ...d, text: (text || "").slice(0, 8000) })), flagState };
+    const data = { p, docs: docs.map(({ text, ...d }) => ({ ...d, text: (text || "").slice(0, 8000) })), flagState, searchKey, portalLog };
     const title = `Title search — ${[p.village, p.survey].filter(Boolean).join(" ") || "property"}`;
     try {
       if (recId) await updateRecord(recId, { title, data });
@@ -183,11 +205,12 @@ export default function TitleSearchWorkspace() {
 
   useEffect(() => {
     const s = load();
-    if (s) { setP({ ...EMPTY, ...s.p }); setDocs(s.docs || []); setFlagState(s.flagState || {}); setStep(s.step || "property"); }
+    if (s) { setP({ ...EMPTY, ...s.p }); setDocs(s.docs || []); setFlagState(s.flagState || {}); setStep(s.step || "property"); setPortalLog(s.portalLog || []); }
+    setSearchKey(s?.searchKey || newSearchKey());
     ready.current = true;
     fetch("/api/title-search/templates").then((r) => r.json()).then((j) => setTpl(j.data || [])).catch(() => {});
   }, []);
-  useEffect(() => { if (ready.current) save({ p, docs: docs.map(({ text, ...d }) => ({ ...d, text: (text || "").slice(0, 30000) })), flagState, step }); }, [p, docs, flagState, step]);
+  useEffect(() => { if (ready.current) save({ p, docs: docs.map(({ text, ...d }) => ({ ...d, text: (text || "").slice(0, 30000) })), flagState, step, searchKey, portalLog }); }, [p, docs, flagState, step, searchKey, portalLog]);
 
   const chain = useMemo(() => buildChain(docs), [docs]);
   const flags = useMemo(() => runRules({ property: p, docs, chain }).map((f) => {
@@ -200,9 +223,10 @@ export default function TitleSearchWorkspace() {
   useEffect(() => {
     if (!edited.report) setDraft((d) => ({ ...d, report: buildReport({ property: p, docs, chain, flags, lang }) }));
     if (!edited.certificate) setDraft((d) => ({ ...d, certificate: buildCertificate({ property: p, chain, flags, lang }) }));
-  }, [p, docs, chain, flags, lang, edited]);
+    if (!edited.tir) setDraft((d) => ({ ...d, tir: buildTir({ property: p, docs, chain, flags, portalLog }) }));
+  }, [p, docs, chain, flags, lang, edited, portalLog]);
 
-  async function addFiles(list) {
+  async function addFiles(list, meta = null) {
     for (const file of [...list]) {
       if (file.size > 25 * 1024 * 1024) { setAiMsg(`${file.name} is over 25 MB — split it and try again.`); continue; }
       const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
@@ -210,7 +234,7 @@ export default function TitleSearchWorkspace() {
       try {
         const { readFile } = await import("@/lib/titleSearch/ocr.client");
         const { text, method, pages } = await readFile(file, { onStatus: (s) => setBusy({ id, name: file.name, status: s }) });
-        const type = detectType(text, file.name);
+        const type = meta?.type && meta.type !== "other" ? meta.type : detectType(text, file.name);
         let fields = parseByType(type, text, file.name);
         let source = "rules";
         if (aiOn && text.trim().length > 40) {
@@ -228,7 +252,7 @@ export default function TitleSearchWorkspace() {
           } catch { /* keep rule-based reading */ }
         }
         const finalType = fields.type && DOC_TYPES[fields.type] ? fields.type : type;
-        setDocs((d) => [...d, { id, name: file.name, type: finalType, fields: { ...fields, type: finalType }, text, method, pages, source, confirmed: false }]);
+        setDocs((d) => [...d, { id, name: file.name, type: finalType, fields: { ...fields, type: finalType }, text, method, pages, source, confirmed: false, ...(meta?.portal ? { portal: meta.portal, portalKind: meta.kind } : {}) }]);
         setOpen(id);
       } catch (e) {
         setAiMsg(`Could not read ${file.name}: ${e?.message || "unknown error"}.`);
@@ -237,18 +261,112 @@ export default function TitleSearchWorkspace() {
     setBusy(null);
   }
 
+  // ---------------------------------------------------------------- official portals via the extension
+  const ext = useFilingExtension((m) => {
+    if (m.type === "lex-ts:doc") pullPortalDocs();
+    if (m.type === "lex-ts:manual") {
+      setPortalMsg(`The portal did not let Lexifyi pick up ${m.fileName || "the download"} by itself. Drop that file here from your Downloads folder.`);
+      setStep("docs");
+    }
+  });
+  const pulling = useRef(false);
+  async function pullPortalDocs() {
+    if (!searchKey || pulling.current) return;
+    pulling.current = true;
+    try {
+      const r = await fetch(`/api/title-search/portal-docs?key=${encodeURIComponent(searchKey)}`);
+      const j = await r.json().catch(() => ({}));
+      const items = Array.isArray(j.data) ? j.data : [];
+      if (!items.length) return;
+      const done = [];
+      for (const it of items) {
+        const type = KIND_TO_TYPE[it.kind] || "other";
+        try {
+          if (it.url) {
+            const blob = await (await fetch(it.url)).blob();
+            await addFiles([new File([blob], it.name || `${it.kind}.pdf`, { type: blob.type || "application/pdf" })], { portal: it.portal, kind: it.kind, type });
+          } else if (it.pageText) {
+            const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+            const name = `${DOC_KIND_LABEL[it.kind] || "Record"} — portal view`;
+            const t = type === "other" ? detectType(it.pageText, name) : type;
+            setDocs((d) => [...d, { id, name, type: t, fields: { ...parseByType(t, it.pageText, name), type: t }, text: it.pageText, method: "portal page", pages: 1, source: "rules", confirmed: false, portal: it.portal, portalKind: it.kind }]);
+          }
+          done.push(it.id);
+          setPortalLog((l) => [...l, { id: it.id, name: it.name, kind: it.kind, portal: it.portal, at: it.at }]);
+        } catch (e) {
+          setPortalMsg(`Could not open ${it.name}: ${e?.message || "error"}.`);
+        }
+      }
+      if (done.length) {
+        await fetch("/api/title-search/portal-docs", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids: done }) }).catch(() => {});
+        setPortalMsg(`${done.length} record(s) received from the portal and read. Check them below.`);
+        setStep("docs");
+      }
+    } finally {
+      pulling.current = false;
+    }
+  }
+  // While the advocate is on the portal, check every few seconds for records the extension sent.
+  useEffect(() => {
+    if (!searchKey || !["sources", "docs"].includes(step)) return;
+    pullPortalDocs();
+    const t = setInterval(pullPortalDocs, 6000);
+    return () => clearInterval(t);
+  }, [searchKey, step]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function getFromPortal(portal) {
+    setPortalMsg("");
+    if (ext.status !== "ready") {
+      setPortalMsg(ext.status === "unpaired" ? "Pair the Lexifyi Filing Assistant first: E-Filing → Extension → Make a pairing code." : "Install the Lexifyi Filing Assistant extension (E-Filing → Extension), then reload this page.");
+      return;
+    }
+    const task = portalTask({ portal, searchKey, caseNo: matter?.no || null, p });
+    const res = await openPortalWithExtension(task);
+    if (!res?.ok) setPortalMsg(res?.error || "The extension did not answer. Reload this page and try again.");
+    else setPortalMsg(`Opened ${LAND_PORTALS[portal].short}. Lexifyi fills the location; you enter the CAPTCHA, log in / pay and download. The record comes back here by itself.`);
+  }
+
+  async function tirWithAi() {
+    setAiBusy(true); setAiMsg("");
+    try {
+      const facts = { property: p, opinionClass: OPINIONS[tirOpinion(flags)], chain, flags: flags.filter((f) => f.status !== "na").map(({ title, text, cite, severity, status, note }) => ({ title, text, cite, severity, status, note })),
+        documents: docs.map((d) => ({ name: d.name, type: d.type, fields: d.fields, confirmed: d.confirmed, portal: d.portal || null })) };
+      const r = await fetch("/api/title-search/tir-ai", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ facts, baseline: draft.tir }) });
+      const j = await r.json();
+      if (j.data?.configured === false) setAiMsg("AI is not set up on this server — the rule-based report is shown.");
+      else if (!r.ok || !j.data?.report) setAiMsg(j?.error?.message || "AI drafting failed.");
+      else { setDraft((d) => ({ ...d, tir: j.data.report })); setEdited((e) => ({ ...e, tir: true })); setAiMsg("Re-worded with AI. Check every fact against the documents before approving."); }
+    } catch (e) { setAiMsg(e.message); } finally { setAiBusy(false); }
+  }
+
+  async function openInDrafting() {
+    setToDraft(true);
+    try {
+      const titles = { report: "Title Search Report", certificate: "Title Certificate", tir: "Title Investigation Report" };
+      const r = await fetch("/api/drafts", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: `${titles[which]} — ${[p.village, p.survey].filter(Boolean).join(" ") || "property"}`, type: titles[which], caseNo: matter?.no || null, contentJson: textToDoc(draft[which]) }) });
+      const j = await r.json();
+      if (!r.ok || !j.data?.id) throw new Error(j?.error?.message || "Could not create the draft.");
+      router.push(`/drafting?draft=${encodeURIComponent(j.data.id)}`);
+    } catch (e) {
+      setAiMsg(e.message);
+      setToDraft(false);
+    }
+  }
+
   function updateDoc(nd) { setDocs((d) => d.map((x) => (x.id === nd.id ? nd : x))); }
   function changeType(doc, type) { updateDoc({ ...doc, type, fields: { ...parseByType(type, doc.text, doc.name), type } }); }
   function setFlag(f, patch) { setFlagState((s) => ({ ...s, [f.key]: { status: f.status, note: f.note, ...(s[f.key] || {}), ...patch } })); }
   function reset() {
     if (!window.confirm("Start a new title search? The current one on this device will be cleared.")) return;
-    setP(EMPTY); setDocs([]); setFlagState({}); setEdited({ report: false, certificate: false }); setStep("property");
+    setP(EMPTY); setDocs([]); setFlagState({}); setEdited({ report: false, certificate: false, tir: false }); setStep("property");
+    setSearchKey(newSearchKey()); setPortalLog([]); setPortalMsg("");
   }
   function printDraft() {
     const w = window.open("", "_blank");
     if (!w) return;
     const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
-    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${which === "report" ? "Title Search Report" : "Title Certificate"}</title>
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${which === "report" ? "Title Search Report" : which === "tir" ? "Title Investigation Report" : "Title Certificate"}</title>
       <style>body{font-family:${lang === "mr" ? "'Nirmala UI','Noto Sans Devanagari',Mangal," : ""}'Times New Roman',serif;font-size:12.5pt;line-height:1.6;margin:2.2cm;white-space:pre-wrap;text-align:justify}</style></head><body>${esc(draft[which])}</body></html>`);
     w.document.close(); w.focus(); setTimeout(() => w.print(), 300);
   }
@@ -293,9 +411,7 @@ export default function TitleSearchWorkspace() {
         <section className="lx-card lx-card-pad">
           <h3 className="ts-h">Property and matter</h3>
           <div className="ts-fields">
-            <Field label="District" k="district" p={p} set={setP} ph="Akola" />
-            <Field label="Taluka" k="taluka" p={p} set={setP} ph="Akola" />
-            <Field label="Village / Mouje" k="village" p={p} set={setP} ph="Babhulgaon" />
+            <LgdPicker p={p} setP={setP} />
             <Field label="Survey / Gat / CTS No." k="survey" p={p} set={setP} ph="45/2" />
             <Field label="Hissa No." k="hissa" p={p} set={setP} />
             <Field label="Area" k="area" p={p} set={setP} ph="1.20 हे.आर / 1200 sq.m" />
@@ -328,15 +444,29 @@ export default function TitleSearchWorkspace() {
       {step === "sources" && (
         <section>
           <div className="lx-note info" style={{ marginBottom: 14 }}>
-            <Info size={14} style={{ verticalAlign: -2 }} /> Open each portal, enter the details below (tap to copy), solve the CAPTCHA and pay where needed, then download the PDF and drop it in <b>Documents</b>. Lexifyi does not log in to or read these sites for you.
+            <Info size={14} style={{ verticalAlign: -2 }} /> With the <b>Lexifyi Filing Assistant</b> extension, press <b>Get with Lexifyi</b>: the portal opens with district, taluka, village and survey number filled in. You enter the CAPTCHA, log in and pay yourself; when you download the record, it comes back here and is read automatically. Without the extension, open the portal, copy the details below and drop the downloaded PDF in <b>Documents</b>. Lexifyi never logs in to, pays on or reads these sites for you.
             {missing.length ? <> Fill in {missing.map((k) => FIELD_LABEL[k]).join(", ")} on the Property step first.</> : null}
+          </div>
+          <div className={`lx-note ${ext.status === "ready" ? "" : "info"}`} style={{ marginBottom: 14 }}>
+            {ext.status === "checking" && "Looking for the Lexifyi Filing Assistant extension…"}
+            {ext.status === "missing" && <>Extension not found in this browser. <Link href="/efiling">Download and install it from E-Filing → Extension</Link>, then reload this page.</>}
+            {ext.status === "unpaired" && <>Extension found (v{ext.version}) but not paired. <Link href="/efiling">Pair it from E-Filing → Extension</Link>.</>}
+            {ext.status === "ready" && <>Extension ready (v{ext.version}). Records you download on a portal opened from here are sent to this title search.</>}
+            {portalMsg && <div style={{ marginTop: 6 }}><b>{portalMsg}</b></div>}
           </div>
           <div className="ts-sources">
             {SOURCES.map((s) => (
               <article key={s.key} className="lx-card lx-card-pad ts-source">
                 <div className="ts-source-head">
                   <h4>{s.title}</h4>
-                  <a className="lx-btn sm" href={s.url} target="_blank" rel="noopener noreferrer">Open <ExternalLink size={13} /></a>
+                  <span style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                    {(SOURCE_PORTALS[s.key] || []).map((pk) => (
+                      <button key={pk} type="button" className="lx-btn sm" disabled={ext.status === "checking"} onClick={() => getFromPortal(pk)} title={LAND_PORTALS[pk].note}>
+                        <Download size={13} /> Get {LAND_PORTALS[pk].short} with Lexifyi
+                      </button>
+                    ))}
+                    <a className="lx-btn ghost sm" href={s.url} target="_blank" rel="noopener noreferrer">Open <ExternalLink size={13} /></a>
+                  </span>
                 </div>
                 <p className="lx-muted">{s.note}</p>
                 <div className="ts-chips">{s.fields.map((f) => <CopyChip key={f} label={FIELD_LABEL[f]} value={p[f]} />)}</div>
@@ -358,6 +488,7 @@ export default function TitleSearchWorkspace() {
           <div className="ts-opts">
             <label><input type="checkbox" checked={aiOn} onChange={(e) => setAiOn(e.target.checked)} /> <Sparkles size={13} /> Use AI to structure the text (only the extracted text is sent)</label>
             {aiMsg && <span className="lx-muted">{aiMsg}</span>}
+            {portalMsg && <span className="lx-muted"><b>{portalMsg}</b></span>}
           </div>
           {!docs.length ? <p className="lx-muted" style={{ marginTop: 14 }}>No documents yet.</p> : (
             <ul className="ts-docs">
@@ -468,19 +599,55 @@ export default function TitleSearchWorkspace() {
             <div className="lx-tabs" style={{ margin: 0 }}>
               <button className={`lx-tab${which === "report" ? " on" : ""}`} onClick={() => setWhich("report")}>{lang === "mr" ? "शोध अहवाल" : "Title Search Report"}</button>
               <button className={`lx-tab${which === "certificate" ? " on" : ""}`} onClick={() => setWhich("certificate")}>{lang === "mr" ? "मालकी हक्क प्रमाणपत्र" : "Title Certificate"}</button>
+              <button className={`lx-tab${which === "tir" ? " on" : ""}`} onClick={() => setWhich("tir")}>Title Investigation Report (15-part)</button>
             </div>
             <div className="ts-report-actions">
-              <select className="lx-select" value={lang} onChange={(e) => { setP({ ...p, lang: e.target.value }); setEdited({ report: false, certificate: false }); }}>
+              <select className="lx-select" value={lang} onChange={(e) => { setP({ ...p, lang: e.target.value }); setEdited({ ...edited, report: false, certificate: false }); }}>
                 <option value="en">English</option><option value="mr">मराठी</option>
               </select>
               {edited[which] && <button className="lx-btn ghost sm" onClick={() => setEdited({ ...edited, [which]: false })}><RotateCcw size={13} /> Regenerate</button>}
-              <DownloadDocx title={which === "report" ? (lang === "mr" ? "मालकी हक्क शोध अहवाल" : "Title Search Report") : (lang === "mr" ? "मालकी हक्क प्रमाणपत्र" : "Title Certificate")}
-                text={draft[which]} font={lang === "mr" ? "Nirmala UI" : "Times New Roman"} />
+              <DownloadDocx title={which === "report" ? (lang === "mr" ? "मालकी हक्क शोध अहवाल" : "Title Search Report") : which === "tir" ? "Title Investigation Report" : (lang === "mr" ? "मालकी हक्क प्रमाणपत्र" : "Title Certificate")}
+                text={draft[which]} font={lang === "mr" && which !== "tir" ? "Nirmala UI" : "Times New Roman"} />
+              <button className="lx-btn ghost sm" disabled={toDraft} onClick={openInDrafting}>{toDraft ? <Loader2 className="lx-spin" size={13} /> : <PenLine size={13} />} Edit in Drafting Engine</button>
               <button className="lx-btn ghost sm" onClick={printDraft}><Printer size={13} /> Print / PDF</button>
             </div>
           </div>
           {sum.open > 0 && <div className="lx-note" style={{ margin: "12px 0" }}>{sum.open} issue(s) are still open and appear in the draft marked “to be verified”. {isClear(flags) ? "" : "Because a high-severity issue is open or confirmed, the opinion is drafted as conditional."}</div>}
           {docs.some((d) => !d.confirmed) && <div className="lx-note" style={{ margin: "12px 0" }}>{docs.filter((d) => !d.confirmed).length} document(s) have not been checked on the Documents step.</div>}
+          {which === "tir" && (
+            <div className="lx-card lx-card-pad" style={{ margin: "12px 0" }}>
+              <h3 className="ts-h"><Puzzle size={15} style={{ verticalAlign: -2 }} /> Title Investigation Report — details and approval</h3>
+              <p className="lx-muted" style={{ fontSize: 12.5 }}>Opinion from the issues as they stand: <b>{OPINIONS[tirOpinion(flags)]}</b>. Critical = high, material = medium, minor = low severity. The report stays marked DRAFT until you approve it below.</p>
+              <div className="ts-fields">
+                <label className="ts-field"><span>Instructing client is</span>
+                  <select className="lx-select" value={p.clientType} onChange={(e) => setP({ ...p, clientType: e.target.value })}>
+                    <option value="mortgagee">Mortgagee (lender)</option><option value="purchaser">Purchaser</option><option value="financier">Financier</option><option value="other">Other</option>
+                  </select></label>
+                <Field label="Date of instruction" k="engagementDate" p={p} set={setP} type="date" />
+                <Field label="Fee basis" k="feeBasis" p={p} set={setP} ph="As per engagement letter" />
+                <Field label="MahaRERA registration (if a project)" k="reraNo" p={p} set={setP} />
+                <Field label="Society / apartment (share certificate, NOC)" k="societyDetails" p={p} set={setP} wide />
+                <Field label="Dues (property tax, water, electricity, society)" k="duesStatus" p={p} set={setP} wide area />
+                <Field label="Litigation search notes (eCourts, HC, NCLT, DRT)" k="litigationNotes" p={p} set={setP} wide area />
+              </div>
+              <div style={{ marginTop: 8 }}>
+                {APPROVAL_CHECKS.map((c) => (
+                  <label key={c.key} style={{ display: "block", fontSize: 13, margin: "4px 0" }}>
+                    <input type="checkbox" checked={Boolean(p.approvals?.[c.key])} onChange={(e) => setP({ ...p, approvals: { ...(p.approvals || {}), [c.key]: e.target.checked }, tirApproved: e.target.checked ? p.tirApproved : false })} /> {c.label}
+                  </label>
+                ))}
+                <button className="lx-btn ghost sm" style={{ marginTop: 6, marginRight: 6 }} disabled={aiBusy} onClick={tirWithAi}>
+                  {aiBusy ? <Loader2 className="lx-spin" size={13} /> : <Sparkles size={13} />} Re-word with AI (follows the skill)
+                </button>
+                <button className="lx-btn sm" style={{ marginTop: 6 }} disabled={!APPROVAL_CHECKS.every((c) => p.approvals?.[c.key])}
+                  onClick={() => setP({ ...p, tirApproved: !p.tirApproved })}>
+                  {p.tirApproved ? <><CheckCircle2 size={13} /> Approved — click to withdraw</> : <>Approve report for issue</>}
+                </button>
+              </div>
+              {aiMsg && <p className="lx-note" style={{ marginTop: 8 }}>{aiMsg}</p>}
+              <p className="lx-muted" style={{ fontSize: 11.5, marginTop: 8 }}>15-part structure adapted from the open-source Title Investigation Report skill (Wolfgang Rush, MIT licence) with Maharashtra settings. Village codes: Local Government Directory, Ministry of Panchayati Raj, data.gov.in (GODL-India).</p>
+            </div>
+          )}
           <textarea className="lx-input ts-draft" lang={lang === "mr" ? "mr" : "en"} value={draft[which]}
             onChange={(e) => { setDraft({ ...draft, [which]: e.target.value }); setEdited({ ...edited, [which]: true }); }} />
           <p className="lx-muted" style={{ fontSize: 12.5, marginTop: 8 }}>

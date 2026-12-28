@@ -2,18 +2,25 @@
   "manifest_version": 3,
   "name": "Lexifyi Filing Assistant",
   "short_name": "Lexifyi Filing",
-  "version": "1.0.0",
-  "description": "Fills court e-filing portal forms and upload fields from your Lexifyi matter. You log in, verify and submit yourself.",
+  "version": "1.1.0",
+  "description": "Fills court e-filing and Maharashtra land-record portal forms from your Lexifyi matter and sends the records you download back to Lexifyi. You log in, solve the CAPTCHA, pay and submit yourself.",
   "minimum_chrome_version": "116",
   "permissions": [
     "sidePanel",
-    "storage"
+    "storage",
+    "downloads"
   ],
   "host_permissions": [
     "https://lexifyi.com/*",
     "https://www.lexifyi.com/*",
     "https://*.vercel.app/*",
-    "https://*.supabase.co/*"
+    "https://*.supabase.co/*",
+    "https://bhulekh.mahabhumi.gov.in/*",
+    "https://mahabhulekh.maharashtra.gov.in/*",
+    "https://digitalsatbara.mahabhumi.gov.in/*",
+    "https://freesearchigrservice.maharashtra.gov.in/*",
+    "https://esearchigr.maharashtra.gov.in/*",
+    "http://localhost:3000/*"
   ],
   "background": {
     "service_worker": "background.js"
@@ -46,6 +53,35 @@
         "guard.js",
         "mapping-core.js",
         "content.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "https://lexifyi.com/*",
+        "https://www.lexifyi.com/*",
+        "https://*.vercel.app/*",
+        "http://localhost:3000/*"
+      ],
+      "js": [
+        "lexifyi-bridge.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "https://bhulekh.mahabhumi.gov.in/*",
+        "https://mahabhulekh.maharashtra.gov.in/*",
+        "https://digitalsatbara.mahabhumi.gov.in/*",
+        "https://freesearchigrservice.maharashtra.gov.in/*",
+        "https://esearchigr.maharashtra.gov.in/*"
+      ],
+      "js": [
+        "config.js",
+        "guard.js",
+        "landrecords.js"
       ],
       "run_at": "document_idle",
       "all_frames": false
