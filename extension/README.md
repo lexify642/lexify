@@ -17,7 +17,7 @@ Extension ID (fixed by `"key"` in `manifest.json`): `ehdjkjbneaelhlnoeiikmplkaei
 
 | File | Purpose |
 |---|---|
-| `manifest.json` | Permissions: `sidePanel`, `storage`; host `*.supabase.co` (signed PDF links). Content scripts only on `https://efiling.ecourts.gov.in/*` and the local practice portal. |
+| `manifest.json` | Permissions: `sidePanel`, `storage`; host `*.supabase.co` (signed PDF links). Content scripts only on `https://filing.ecourts.gov.in/*` and the local practice portal. |
 | `background.js` | Makes the toolbar icon open the side panel. No network, no state. |
 | `config.js` | Recognised portal origins → Lexifyi portal keys. |
 | `guard.js` | Safety rules: credential-page detection, never-fill fields, forbidden action words. |

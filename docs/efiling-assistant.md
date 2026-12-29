@@ -66,7 +66,7 @@ Portal file limits and status wording in `lib/efiling/portals.js` are marked **v
 
 ## 6. Security & privacy
 
-- Extension permissions: `sidePanel`, `storage`, host access to `*.supabase.co` (to download pack PDFs from signed links). Content scripts run only on `https://efiling.ecourts.gov.in/*` (and the local practice portal). No `cookies`, `tabs`, `webRequest`, `debugger` or `<all_urls>`.
+- Extension permissions: `sidePanel`, `storage`, host access to `*.supabase.co` (to download pack PDFs from signed links). Content scripts run only on `https://filing.ecourts.gov.in/*` (and the local practice portal). No `cookies`, `tabs`, `webRequest`, `debugger` or `<all_urls>`.
 - The content script contains no click/submit code. It refuses to write to password, OTP, CAPTCHA, PIN or Aadhaar fields and goes silent on any page that shows a credential field.
 - Pairing codes: 10 characters, single use, 10 minutes, stored hashed. Device tokens: 256-bit, shown once, stored hashed, revocable; every request re-checks that the owner is an active staff member. Old extension versions get HTTP 426.
 - Lexifyi stores only: the filing pack, links to documents, statuses/events, defects, e-filing number, acknowledgement, CNR. Sync sends only rows for e-filing numbers Lexifyi already tracks.

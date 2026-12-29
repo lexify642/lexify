@@ -54,8 +54,8 @@ test("every built-in practice mapping passes the server validator and is detecta
 });
 
 test("portal recognition is limited to configured origins", () => {
-  assert.equal(portalForUrl("https://efiling.ecourts.gov.in/maha/efiling")?.key, "ecourts");
+  assert.equal(portalForUrl("https://filing.ecourts.gov.in/maha/efiling")?.key, "ecourts");
   assert.equal(portalForUrl("http://localhost:3000/efiling-test/portal.html")?.key, "synthetic");
   assert.equal(portalForUrl("http://localhost:3000/cases"), null);
-  assert.equal(portalForUrl("https://evil.example/efiling.ecourts.gov.in"), null);
+  assert.equal(portalForUrl("https://evil.example/filing.ecourts.gov.in"), null);
 });

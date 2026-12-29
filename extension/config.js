@@ -5,7 +5,7 @@
 (function (root) {
   const LEX_CONFIG = {
     portals: [
-      { key: "ecourts", label: "eCourts e-Filing", origin: "https://efiling.ecourts.gov.in", pathPrefix: "/" },
+      { key: "ecourts", label: "eCourts e-Filing", origin: "https://filing.ecourts.gov.in", pathPrefix: "/" },
       // Development only: the synthetic practice portal served by a local
       // Lexifyi (npm run dev) at /efiling-test/portal.html.
       { key: "synthetic", label: "Practice portal (local)", origin: "http://localhost:3000", pathPrefix: "/efiling-test/" },

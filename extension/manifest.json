@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Lexifyi Filing Assistant",
   "short_name": "Lexifyi Filing",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Fills court e-filing and Maharashtra land-record portal forms from your Lexifyi matter and sends the records you download back to Lexifyi. You log in, solve the CAPTCHA, pay and submit yourself.",
   "minimum_chrome_version": "116",
   "permissions": [
@@ -45,7 +45,7 @@
   "content_scripts": [
     {
       "matches": [
-        "https://efiling.ecourts.gov.in/*",
+        "https://filing.ecourts.gov.in/*",
         "http://localhost:3000/efiling-test/*"
       ],
       "js": [
