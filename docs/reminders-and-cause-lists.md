@@ -45,33 +45,57 @@ alerts, devices and settings; `app_settings` exposes only keys starting `public.
 
 ---
 
-# Court data: case status and tomorrow's listing (eCourtsIndia API)
+# Court data: case status, history, orders and tomorrow's listing (eCourtsIndia API)
 
-**Page:** sidebar → Practice → **Court Updates**. Works for matters whose case details have a 16-character **CNR Number**.
+**Page:** sidebar → Practice → **Court Updates**.
 
-| Job | When (India time) | What it calls | Cost (pay-as-you-go) |
+## One shared copy per CNR
+Court data is public, so Lexifyi keeps **one saved copy per CNR** (`court_cases`, `court_case_hearings`,
+`court_case_orders`, `court_listings`). Every matter and every search with that CNR reads the same copy.
+**Searching, opening and checking a case any number of times costs nothing.** A provider call happens only when:
+
+| When | Call | Counts as |
+|---|---|---|
+| Evening, tracked CNR that needs it | case by CNR / cause-list check | automatic (monthly limit only) |
+| Someone searches a CNR Lexifyi has never fetched | case by CNR, saved for everyone | 1 manual check |
+| Refresh on a copy older than **court.fresh_hours** (default 24 h) | case by CNR | 1 manual check |
+| Live (provider fetches from the court first) - once per CNR per day | refresh + case | 1 manual check |
+| Order PDF - downloaded once into Storage, then shared | order download | price set in settings |
+
+Nothing is fetched twice within the fresh time: a case searched at 5 pm is skipped by the evening job.
+A CNR tracked by several matters (or, later, several firms) is fetched once.
+
+## Evening jobs (India time)
+| Job | When | Which CNRs | Cost (pay-as-you-go) |
 |---|---|---|---|
-| Tomorrow's listing | every day 7:30 pm | `POST /api/partner/causelist/cnr/batch` - all tracked CNRs, 100 per call | ₹0.30 per CNR |
-| Case status | every day 9:00 pm | `GET /api/partner/case/{cnr}` - only matters whose hearing date has passed, not checked for 7 days, or never checked | ₹1.50 per case |
-| Stale record | with the status job | `POST /api/partner/case/{cnr}/refresh` when the court record still shows the old date after a hearing (at most once in 2 days) | ₹0.15 |
-| Check / Live (button) | on demand | case by CNR; "Live" refreshes first | ₹1.50 / ₹1.65 |
+| Listings | 7:30 pm | tracked CNRs whose next date is within 7 days or unknown, plus all tracked CNRs once a week | ₹0.30 per CNR, 100 per call |
+| Status | 9:00 pm | never fetched, hearing date passed since the last fetch, or 7 days old; skips anything fetched within the fresh time | ₹1.50 per CNR |
+| Stale record | with status | court record still shows the old date after a hearing → provider refresh, at most once in 2 days | ₹0.15 |
 
-Results:
-- `court_listings` - each listing found (date, item, court no., judge, list type). Listing for tomorrow → alert "Listed tomorrow: … - item N".
-- `court_case_status` - latest court record per matter (status, next / last date, purpose, court, judges).
-- If **Update matters automatically** is on, the matter's next date, stage and court room are updated and the
-  matter's activity line says where it came from. If off, only alerts are sent.
-- New next date → alert "Next date …". Court record shows disposed → alert (stage is not changed).
+A **tracked** CNR = a matter whose case details have a 16-character CNR Number and whose stage is not disposed.
 
-Budget: `app_settings.court.monthly_budget_paise` (default ₹2,000). Each call is logged in `court_api_calls`;
-when the month's total would pass the limit, the jobs stop until the next month. Admins see spend and the last calls.
+## What is saved for each CNR
+- status, next / last date, purpose, court no., judges, case / filing / registration numbers and dates, parties, acts;
+- **every hearing**: date, judge, purpose, the court's note for that date ("business"), next date given;
+- **orders and judgments**: date, title, full text (searchable), PDF on request;
+- coming cause-list listings: date, item, court no., judge, list type.
+The court's note and orders exist only if the court entered / uploaded them.
 
-Example sizes: 300 tracked matters → listing check ≈ ₹90 a day (≈ ₹2,700 a month); status checks ≈ 300 × ₹1.50 a week
-(≈ ₹1,950 a month) plus the post-hearing checks.
+## Matters and alerts
+If **Update matters automatically** is on, each matter with the CNR gets the new next date, stage and court room
+(its activity line says where it came from). Alerts: listed tomorrow / listed on a date, new next date, court record shows disposed.
+
+## Limits and settings (Court Updates → Settings, admin)
+`court.enabled`, `court.monthly_budget_paise` (default ₹2,000), `court.auto_update_matters`, `court.fresh_hours` (24),
+`court.manual_checks_per_month` (100), `court.cost.*` (prices used for the limit). Every call is logged in `court_api_calls`.
+
+**Note:** Lexifyi's database holds one firm today, so limits and settings apply to the whole installation. Per-firm
+separation (firm id on every table, per-firm limits and billing) is a separate change; the shared copy is already keyed
+by CNR only, so it stays shared across firms.
 
 ## Setup
 1. Apply `supabase/migrations/0015_court_sync.sql` (after 0014).
 2. Deploy `supabase/functions/court-sync` with **verify JWT off** (it checks the cron token or the user's sign-in itself).
-3. Supabase → Edge Functions → Secrets → add **ECOURTSINDIA_TOKEN** = your `eci_live_…` key. Never paste it anywhere else.
-4. Court Updates → Settings (admin): set the monthly limit, switch court data **on**.
-5. First run: Settings → "Run listing check now" and "Run status check now", or wait for the evening.
+3. Supabase → Edge Functions → Secrets → **ECOURTSINDIA_TOKEN** = your `eci_live_…` key.
+4. Court Updates → Settings: set the limits, switch court data **on**.
+5. Admin check of the response format: call the function with `{"action":"probe","cnr":"<a real CNR>"}`.
