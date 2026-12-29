@@ -6,6 +6,7 @@ import { Search, Menu, ChevronRight } from "lucide-react";
 import { featureForPath } from "./navItems";
 import { openCommandPalette } from "@/components/library/CommandPalette";
 import { openSidebar } from "./Sidebar";
+import NotificationBell from "./NotificationBell";
 
 // A light bar above each page: the menu button (phones), where you are, search, and any page actions.
 export default function Topbar({ leftSlot, children }) {
@@ -29,7 +30,7 @@ export default function Topbar({ leftSlot, children }) {
           </button>
         )}
       </div>
-      <div className="top-actions">{children}</div>
+      <div className="top-actions">{children}<NotificationBell /></div>
     </header>
   );
 }

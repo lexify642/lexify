@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, FolderKanban, MessagesSquare, Users, FileText, CalendarDays, ListChecks, FileUp,
   BookOpenText, BookA, ShieldAlert, FileStack, Puzzle, Scale, PenLine, Sparkles, UserRoundSearch, LandPlot,
-  Library, ClipboardCheck, ShieldCheck,
+  Library, ClipboardCheck, ShieldCheck, FileSearch,
 } from "lucide-react";
 
 // Every feature of the workspace, in the order the sidebar lists them.
@@ -12,6 +12,7 @@ export const FEATURE_GROUPS = [
       { key: "cases", href: "/cases", icon: FolderKanban, label: "Matters", desc: "Each matter is a briefcase: interview, health check, drafts, documents, hearings, fees and filings." },
       { key: "clients", href: "/clients", icon: Users, label: "Clients", desc: "Client directory with every matter, payment and message in one place." },
       { key: "calendar", href: "/calendar", icon: CalendarDays, label: "Calendar", desc: "Hearings, appointments and limitation dates." },
+      { key: "cause-list", href: "/cause-list", icon: FileSearch, label: "Cause List", desc: "Upload a cause list PDF: find your matters, item numbers and courts, set next dates, get a highlighted copy." },
       { key: "task", href: "/tasks", icon: ListChecks, label: "Tasks", desc: "Assign, track and close work across the team." },
       { key: "chat", href: "/chat", icon: MessagesSquare, label: "Communication", desc: "Team and client conversations, linked to matters." },
       { key: "documents", href: "/documents", icon: FileText, label: "Documents", desc: "Every uploaded file, tagged to a matter, client or task." },
@@ -71,7 +72,7 @@ export function activeKeyForPath(pathname) {
     return seg;
   }
   const map = [["/intelligence", "research"], ["/title-search", "title-search"], ["/drafting/reviews", "reviews"], ["/drafting", "drafting"], ["/cases", "cases"],
-    ["/calendar", "calendar"], ["/appointments", "calendar"], ["/chat", "chat"], ["/tasks", "task"], ["/clients", "clients"], ["/documents", "documents"],
+    ["/calendar", "calendar"], ["/cause-list", "cause-list"], ["/appointments", "calendar"], ["/chat", "chat"], ["/tasks", "task"], ["/clients", "clients"], ["/documents", "documents"],
     ["/efiling", "efiling"], ["/legal-drafts", "legal-drafts"], ["/admin", "admin"]];
   for (const [p, k] of map) if (pathname.startsWith(p)) return k;
   return null;
