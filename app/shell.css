@@ -192,3 +192,19 @@ a.sb-profile:hover, a.sb-profile.on { background:rgba(255,255,255,.06); }
 .cl-txt { max-width:420px; color:#3b3950; }
 .cl-ok { color:#1f7a3a; font-weight:600; }
 @media (max-width:760px) { .cl-table thead { display:none; } .cl-table td { display:block; border-top:none; padding:4px 8px; } .cl-table tr { display:block; border-top:1px solid var(--line); padding:6px 0; } }
+
+/* ---- court updates (CourtUpdates.jsx) ---- */
+.cu-page { display:grid; gap:16px; }
+.cu-warn { display:flex; gap:8px; align-items:center; border-color:#f0d39a; background:#fffaf0; }
+.cu-stats { display:flex; gap:18px; flex-wrap:wrap; align-items:center; font-size:13.5px; }
+.cu-stats button, .cu-settings button, .cu-actions button, .cu-run button { display:inline-flex; align-items:center; gap:5px; border:1px solid var(--line); background:#fff; border-radius:9px; padding:6px 10px; cursor:pointer; font-size:13px; }
+.cu-settings { display:grid; gap:10px; font-size:13.5px; }
+.cu-settings label { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.cu-settings input[type=number], .cu-row input { border:1px solid var(--line); border-radius:9px; padding:6px 9px; font:inherit; width:140px; }
+.cu-row input { width:240px; }
+.cu-run { display:flex; gap:8px; flex-wrap:wrap; }
+.cu-h2 { font-size:16px; margin:0 0 10px; }
+.cu-row { display:flex; justify-content:space-between; gap:10px; align-items:center; flex-wrap:wrap; }
+.cu-actions { white-space:nowrap; display:flex; gap:6px; }
+.cu-actions button:disabled, .cu-run button:disabled { opacity:.5; cursor:default; }
+.cu-err { color:#b33; }

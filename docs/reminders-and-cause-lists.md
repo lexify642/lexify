@@ -42,3 +42,36 @@ alerts, devices and settings; `app_settings` exposes only keys starting `public.
 
 ## Tests
 `npm run test:causelist` — case-number normalisation, CNR, item splitting, matching.
+
+---
+
+# Court data: case status and tomorrow's listing (eCourtsIndia API)
+
+**Page:** sidebar → Practice → **Court Updates**. Works for matters whose case details have a 16-character **CNR Number**.
+
+| Job | When (India time) | What it calls | Cost (pay-as-you-go) |
+|---|---|---|---|
+| Tomorrow's listing | every day 7:30 pm | `POST /api/partner/causelist/cnr/batch` - all tracked CNRs, 100 per call | ₹0.30 per CNR |
+| Case status | every day 9:00 pm | `GET /api/partner/case/{cnr}` - only matters whose hearing date has passed, not checked for 7 days, or never checked | ₹1.50 per case |
+| Stale record | with the status job | `POST /api/partner/case/{cnr}/refresh` when the court record still shows the old date after a hearing (at most once in 2 days) | ₹0.15 |
+| Check / Live (button) | on demand | case by CNR; "Live" refreshes first | ₹1.50 / ₹1.65 |
+
+Results:
+- `court_listings` - each listing found (date, item, court no., judge, list type). Listing for tomorrow → alert "Listed tomorrow: … - item N".
+- `court_case_status` - latest court record per matter (status, next / last date, purpose, court, judges).
+- If **Update matters automatically** is on, the matter's next date, stage and court room are updated and the
+  matter's activity line says where it came from. If off, only alerts are sent.
+- New next date → alert "Next date …". Court record shows disposed → alert (stage is not changed).
+
+Budget: `app_settings.court.monthly_budget_paise` (default ₹2,000). Each call is logged in `court_api_calls`;
+when the month's total would pass the limit, the jobs stop until the next month. Admins see spend and the last calls.
+
+Example sizes: 300 tracked matters → listing check ≈ ₹90 a day (≈ ₹2,700 a month); status checks ≈ 300 × ₹1.50 a week
+(≈ ₹1,950 a month) plus the post-hearing checks.
+
+## Setup
+1. Apply `supabase/migrations/0015_court_sync.sql` (after 0014).
+2. Deploy `supabase/functions/court-sync` with **verify JWT off** (it checks the cron token or the user's sign-in itself).
+3. Supabase → Edge Functions → Secrets → add **ECOURTSINDIA_TOKEN** = your `eci_live_…` key. Never paste it anywhere else.
+4. Court Updates → Settings (admin): set the monthly limit, switch court data **on**.
+5. First run: Settings → "Run listing check now" and "Run status check now", or wait for the evening.
