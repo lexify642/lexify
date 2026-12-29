@@ -6,7 +6,7 @@ import { createServerClient } from "@supabase/ssr";
 // /api/ext/ is the Filing Assistant browser extension's API: it has no
 // cookie session and authenticates every request itself with a paired
 // device's bearer token (lib/efiling/extAuth.js → requireExtension).
-const PUBLIC_PATHS = ["/login"];
+const PUBLIC_PATHS = ["/login", "/sw.js"];
 const PUBLIC_API_PREFIXES = ["/api/auth/", "/api/ext/"];
 
 function isPublicPath(pathname) {

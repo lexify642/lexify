@@ -18,7 +18,8 @@
     "email:test": "node scripts/send-test-email.mjs",
     "demo:seed": "node scripts/seed-demo.mjs",
     "lgd:import": "node scripts/import-lgd.mjs",
-    "test:efiling": "node --conditions=react-server --test \"tests/efiling/*.test.mjs\""
+    "test:efiling": "node --conditions=react-server --test \"tests/efiling/*.test.mjs\"",
+    "test:causelist": "node --test tests/causelist/match.test.mjs"
   },
   "dependencies": {
     "@fullcalendar/core": "^6.1.21",
@@ -55,6 +56,7 @@
     "lucide-react": "^1.28.0",
     "mammoth": "^1.13.0",
     "next": "^16.2.12",
+    "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^4.10.38",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
