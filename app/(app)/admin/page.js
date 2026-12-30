@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { BookOpenText, ShieldAlert, BookA, Puzzle, FileStack, PenLine, Scale, Timer, Users, ArrowUpRight, Database } from "lucide-react";
+import { Newspaper, BookOpenText, ShieldAlert, BookA, Puzzle, FileStack, PenLine, Scale, Timer, Users, ArrowUpRight, Database } from "lucide-react";
 
 const CARDS = [
+  { href: "/admin/c/blog", t: "lx_blog_posts", label: "Blog", icon: Newspaper },
   { href: "/admin/c/acts", t: "lx_acts", label: "Bare Acts", icon: BookOpenText },
   { href: "/admin/c/elements", t: "lx_offences", label: "Element Library", icon: ShieldAlert },
   { href: "/admin/c/dictionary", t: "lx_terms", label: "Law Dictionary", icon: BookA },

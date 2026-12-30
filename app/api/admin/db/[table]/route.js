@@ -2,6 +2,18 @@ import { jsonError, jsonOk } from "@/lib/api-response";
 import { requireAdmin } from "@/lib/auth/requireStaff";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { getTable, isText, cleanRow } from "@/lib/adminDb";
+import { revalidatePath, revalidateTag } from "next/cache";
+
+// Tables shown on the public website: an admin edit should go live at once
+// instead of waiting for the hourly / daily page cache to expire.
+const PUBLIC_TABLES = new Set(["lx_blog_posts", "lx_acts", "lx_sections", "lx_section_events", "lx_correspondence", "lx_offences"]);
+function refreshPublic(name) {
+  if (!PUBLIC_TABLES.has(name)) return;
+  try {
+    if (name !== "lx_blog_posts") revalidateTag("public-acts", "max");
+    revalidatePath("/", "layout");
+  } catch { /* cache refresh is best-effort */ }
+}
 
 export const maxDuration = 60;
 const safe = (s) => String(s || "").replace(/[%,()\\*]/g, " ").trim().slice(0, 120);
@@ -73,6 +85,7 @@ export async function POST(request, { params }) {
   const q = upsert ? sb.from(table.name).upsert(clean, { onConflict: table.pk.join(",") }) : sb.from(table.name).insert(clean);
   const { data, error } = await q.select();
   if (error) return jsonError(error.message, 400);
+  refreshPublic(table.name);
   return jsonOk({ saved: data?.length || 0, rows: (data || []).slice(0, 50) });
 }
 
@@ -89,6 +102,7 @@ export async function PATCH(request, { params }) {
   try {
     const { data, error } = await pkFilter(sb.from(table.name).update(values), table, body?.pk).select();
     if (error) return jsonError(error.message, 400);
+    refreshPublic(table.name);
     return jsonOk(data?.[0] || null);
   } catch (e) { return jsonError(e.message, 400); }
 }
@@ -116,5 +130,6 @@ export async function DELETE(request, { params }) {
       } catch { /* skip */ }
     }
   }
+  if (deleted) refreshPublic(table.name);
   return jsonOk({ deleted });
 }
